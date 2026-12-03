@@ -1,3 +1,8 @@
+import {linearContracts,verifyLinearSystemsSnapshot} from './sole-linear-systems-20261119/cohort';
+import {algebraContracts,verifyBoundedAlgebraSnapshot} from './sole-bounded-algebra-20261119/cohort';
+import {mathContracts,verifyMathematicalToolsSnapshot} from './sole-mathematical-tools-20261119/cohort';
+import {deliveryContracts,verifyVerifiedDeliverySnapshot} from './sole-verified-delivery-20261119/cohort';
+import {earthContracts,verifyEarthAstronomySnapshot} from './sole-earth-astronomy-20261119/cohort';
 import {energyContracts,verifyElectricalEnergySnapshot} from './sole-electrical-energy-20261119/cohort';
 import {everydayContracts,verifyEverydaySnapshot} from './worker3-everyday-sports-20261118/cohort';
 import {calendarContracts,verifyCalendarSnapshot} from './worker1-calendar-20261119/cohort';
@@ -23,6 +28,12 @@ import {verifyCidrSnapshot} from './technology-cidr-snapshot-verification';
 export function verifyRegisteredSnapshot(raw:unknown){
  const clean=copyCalculationData({value:raw},{}).input.value;
  const slug=clean&&typeof clean==='object'&&!Array.isArray(clean)?(clean as Record<string,unknown>).calculatorSlug:undefined;
+ if(linearContracts.some(row=>row.slug===slug))return verifyLinearSystemsSnapshot(clean);
+ if(algebraContracts.some(row=>row.slug===slug))return verifyBoundedAlgebraSnapshot(clean);
+ if(mathContracts.some(row=>row.slug===slug))return verifyMathematicalToolsSnapshot(clean);
+ const delivery=deliveryContracts.find(row=>row.slug===slug);
+ if(delivery)return {...verifyVerifiedDeliverySnapshot(clean),engineId:delivery.engineId,engineVersion:delivery.version,scope:delivery.scope};
+ if(earthContracts.some(row=>[532,533,534].includes(row.catalogId)&&row.slug===slug))return verifyEarthAstronomySnapshot(clean);
  if(energyContracts.some(row=>row.slug===slug))return verifyElectricalEnergySnapshot(clean);
  if(everydayContracts.some(row=>row.slug===slug))return verifyEverydaySnapshot(clean);
  if(calendarContracts.some(row=>row.slug===slug))return verifyCalendarSnapshot(clean);
