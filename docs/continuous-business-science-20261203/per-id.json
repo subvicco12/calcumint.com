@@ -1,0 +1,642 @@
+[
+  {
+    "masterId": 166,
+    "engineId": "business.customer-churn-rate",
+    "version": 1,
+    "slug": "customer-churn-rate-calculator",
+    "title": "Customer Churn Rate Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "Churn Rate Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "customer-churn-rate-calculator",
+        "expression": "Customer churn rate = customers lost \u00f7 customers at start \u00d7 100",
+        "description": "Percentage of starting customers lost during the measurement period."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Stripe \u2014 SaaS metrics",
+        "url": "https://stripe.com/resources/more/essential-saas-metrics",
+        "note": "General SaaS metric definitions; accounting and revenue-recognition policies may require different treatment."
+      }
+    ],
+    "limitations": "Lost starting customers divided by starting customers. No forecast or revenue-weighted churn; same supplied period and population."
+  },
+  {
+    "masterId": 167,
+    "engineId": "business.customer-retention-rate",
+    "version": 1,
+    "slug": "customer-retention-rate-calculator",
+    "title": "Customer Retention Rate Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "Retention Rate Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "customer-retention-rate-calculator",
+        "expression": "Retention rate = (customers at end \u2212 new customers) \u00f7 customers at start \u00d7 100",
+        "description": "Percentage of the starting customer base retained through the measurement period, excluding newly acquired customers."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Stripe \u2014 SaaS metrics",
+        "url": "https://stripe.com/resources/more/essential-saas-metrics",
+        "note": "General SaaS metric guidance; definitions and accounting treatment can vary by business."
+      }
+    ],
+    "limitations": "Retained (end \u2212 new)/start percentage, excluding newly acquired customers. Supply matching period/population; no retention forecast or alternative churn methodology."
+  },
+  {
+    "masterId": 168,
+    "engineId": "business.net-revenue-retention",
+    "version": 1,
+    "slug": "net-revenue-retention-calculator",
+    "title": "Net Revenue Retention Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "Net Revenue Retention Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "net-revenue-retention-calculator",
+        "expression": "NRR = (beginning recurring revenue \u2212 churn \u2212 contraction + expansion) \u00f7 beginning recurring revenue \u00d7 100",
+        "description": "Existing-customer recurring revenue retained after churn, contraction and expansion; excludes new-customer revenue."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Stripe \u2014 Net revenue retention",
+        "url": "https://stripe.com/resources/more/net-revenue-retention",
+        "note": "Stripe defines NRR using beginning recurring revenue adjusted for churn, downgrades/contraction and upgrades/expansion, excluding new-customer revenue."
+      }
+    ],
+    "limitations": "Existing-customer revenue only; exclude new-customer revenue. Churn plus contraction cannot exceed beginning revenue. Expansion can produce a result over 100%; no accounting recognition or forecast."
+  },
+  {
+    "masterId": 170,
+    "engineId": "business.arpu",
+    "version": 1,
+    "slug": "average-revenue-per-user-calculator",
+    "title": "Average Revenue Per User Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "ARPU Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "average-revenue-per-user-calculator",
+        "expression": "ARPU = revenue \u00f7 users",
+        "description": "Average revenue per user for the same measurement period."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Stripe \u2014 revenue run rate and ARPU",
+        "url": "https://stripe.com/resources/more/revenue-run-rate-101-what-it-means-for-businesses",
+        "note": "Stripe describes monthly recurring revenue as customer count multiplied by monthly average revenue per user; this calculator isolates the corresponding average revenue per user."
+      }
+    ],
+    "limitations": "Same supplied population and period for revenue and users. New capture retains the existing private whole-user-count and positive-rounded-to-zero guards; original historical arithmetic remains independent."
+  },
+  {
+    "masterId": 172,
+    "engineId": "business.customer-acquisition-cost",
+    "version": 1,
+    "slug": "customer-acquisition-cost-calculator",
+    "title": "Customer Acquisition Cost Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "Customer Acquisition Cost Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "customer-acquisition-cost-calculator",
+        "expression": "CAC = sales and marketing acquisition cost \u00f7 new customers acquired",
+        "description": "Average acquisition cost per newly acquired customer for the same measurement period."
+      }
+    ],
+    "sources": [
+      {
+        "label": "HubSpot \u2014 Customer acquisition cost",
+        "url": "https://www.hubspot.com/glossary/customer-acquisition-cost",
+        "note": "CAC is commonly calculated as acquisition-related sales and marketing spend divided by new customers acquired."
+      }
+    ],
+    "limitations": "Same supplied period and acquisition-cost boundary for cost and newly acquired customers. No retention, lifetime value, attribution or accounting recognition is inferred."
+  },
+  {
+    "masterId": 178,
+    "engineId": "business.monthly-burn-rate",
+    "version": 1,
+    "slug": "monthly-burn-rate-calculator",
+    "title": "Monthly Burn Rate Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "Burn Rate Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "monthly-burn-rate-calculator",
+        "expression": "Net monthly burn = max(0, monthly cash outflow \u2212 monthly cash inflow)",
+        "description": "Net cash consumed per month when outflows exceed inflows; returns zero rather than a negative burn when cash flow is positive."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Stripe \u2014 SaaS metrics",
+        "url": "https://stripe.com/resources/more/essential-saas-metrics",
+        "note": "General SaaS metric guidance; definitions and accounting treatment can vary by business."
+      }
+    ],
+    "limitations": "Net monthly cash burn is max(0,outflow \u2212 inflow). Positive cash flow yields zero burn, not a negative burn or a profitability determination."
+  },
+  {
+    "masterId": 184,
+    "engineId": "business.roas",
+    "version": 1,
+    "slug": "roas-calculator",
+    "title": "ROAS Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "ROAS Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "roas-calculator",
+        "expression": "ROAS (%) = conversion value \u00f7 ad spend \u00d7 100",
+        "description": "Return on ad spend expressed as a percentage of measured advertising cost."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Google Ads Help \u2014 ROAS",
+        "url": "https://support.google.com/google-ads/answer/12851704",
+        "note": "Google Ads defines ROAS as total conversion value divided by total spend, represented as a percentage."
+      }
+    ],
+    "limitations": "Retained ROAS is a PERCENTAGE, not a multiple: 500% equals 5\u00d7. Supplied attribution/value and matching spend only; not profit, causal lift or a forecast."
+  },
+  {
+    "masterId": 191,
+    "engineId": "business.conversion-rate",
+    "version": 1,
+    "slug": "conversion-rate-calculator",
+    "title": "Conversion Rate Calculator",
+    "category": "business",
+    "delta": "NEW_LOCAL_PUBLIC_INTERFACE",
+    "canonicalTitle": "Conversion Rate Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "conversion-rate-calculator",
+        "expression": "Conversion rate = conversions \u00f7 total visitors \u00d7 100",
+        "description": "Percentage of measured visitors that completed the defined conversion."
+      }
+    ],
+    "sources": [
+      {
+        "label": "Google Analytics Help \u2014 conversions",
+        "url": "https://support.google.com/analytics/answer/9267568",
+        "note": "A conversion is a user action designated as important; this calculator computes the arithmetic rate from supplied counts."
+      }
+    ],
+    "limitations": "Conversions as a percentage of supplied visitors. Define one consistent conversion event/population and period; no attribution or causal effectiveness is inferred."
+  },
+  {
+    "masterId": 246,
+    "engineId": "advanced-math.derivative",
+    "version": 1,
+    "slug": "derivative-calculator",
+    "title": "Derivative Calculator",
+    "category": "advanced-math-graphing",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Derivative Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "numerical-derivative",
+        "expression": "f\u2032(x) \u2248 Richardson-refined central differences",
+        "description": "Estimates the derivative of a supported expression at a point using symmetric finite differences and refinement."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic numerical-calculus engine",
+        "note": "Versioned central-difference derivative with Richardson refinement."
+      }
+    ],
+    "limitations": "Retained bounded numerical estimate; no symbolic or complete-domain accuracy claim."
+  },
+  {
+    "masterId": 247,
+    "engineId": "advanced-math.integral",
+    "version": 1,
+    "slug": "integral-calculator",
+    "title": "Integral Calculator",
+    "category": "advanced-math-graphing",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Integral Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "adaptive-simpson",
+        "expression": "\u222b\u2090\u1d47 f(x)dx via independently refined composite Simpson estimates",
+        "description": "Computes a finite definite integral and reports an estimated numerical error."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic numerical-calculus engine",
+        "note": "Adaptive composite Simpson refinement with convergence checks."
+      }
+    ],
+    "limitations": "Retained bounded numerical estimate; no symbolic or complete-domain accuracy claim."
+  },
+  {
+    "masterId": 248,
+    "engineId": "advanced-math.limit",
+    "version": 1,
+    "slug": "limit-calculator",
+    "title": "Limit Calculator",
+    "category": "advanced-math-graphing",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Limit Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "finite-limit",
+        "expression": "lim\u2093\u2192\u2090 f(x) from converging one-sided sample sequences",
+        "description": "Estimates finite one- or two-sided limits only when the numerical samples demonstrate stable convergence."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic numerical-calculus engine",
+        "note": "Finite limit estimator with one-sided convergence checks."
+      }
+    ],
+    "limitations": "Retained bounded numerical estimate; no symbolic or complete-domain accuracy claim."
+  },
+  {
+    "masterId": 252,
+    "engineId": "advanced-math.function-plotter-3d",
+    "version": 1,
+    "slug": "function-plotter-3d",
+    "title": "3D Function Plotter",
+    "category": "advanced-math-graphing",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "3D Function Plotter",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "surface-sampling",
+        "expression": "z=f(x,y)",
+        "description": "Samples an explicit two-variable surface over a finite rectangular domain."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic expression engine",
+        "note": "Restricted expression grammar with finite grid sampling."
+      }
+    ],
+    "limitations": "Evaluates the original bounded expression grammar on the v1 grid. The preview shows samples; it makes no continuity or global-extremum claim."
+  },
+  {
+    "masterId": 302,
+    "engineId": "physics.speed",
+    "version": 1,
+    "slug": "speed-calculator",
+    "title": "Speed Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Speed Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "speed",
+        "expression": "v=d/t",
+        "description": "Average speed from distance travelled and elapsed time."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic physics engine"
+      }
+    ],
+    "limitations": "Supplied-input arithmetic only; no engineering, operating-limit, regulatory or safety suitability."
+  },
+  {
+    "masterId": 303,
+    "engineId": "physics.velocity",
+    "version": 1,
+    "slug": "velocity-calculator",
+    "title": "Velocity Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Velocity Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "velocity",
+        "expression": "v=\u0394x/\u0394t",
+        "description": "Average velocity from signed displacement and elapsed time."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic physics engine"
+      }
+    ],
+    "limitations": "Supplied-input arithmetic only; no engineering, operating-limit, regulatory or safety suitability."
+  },
+  {
+    "masterId": 304,
+    "engineId": "physics.acceleration",
+    "version": 1,
+    "slug": "acceleration-calculator",
+    "title": "Acceleration Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Acceleration Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "acceleration",
+        "expression": "a=(v\u2212u)/t",
+        "description": "Average acceleration from velocity change over elapsed time."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic physics engine"
+      }
+    ],
+    "limitations": "Supplied-input arithmetic only; no engineering, operating-limit, regulatory or safety suitability."
+  },
+  {
+    "masterId": 305,
+    "engineId": "physics.distance-time",
+    "version": 1,
+    "slug": "distance-time-calculator",
+    "title": "Distance-Time Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Distance-Time Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "distance-time",
+        "expression": "d=vt",
+        "description": "Distance travelled at constant speed over time."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic physics engine"
+      }
+    ],
+    "limitations": "Supplied-input arithmetic only; no engineering, operating-limit, regulatory or safety suitability."
+  },
+  {
+    "masterId": 306,
+    "engineId": "physics.force",
+    "version": 1,
+    "slug": "force-calculator",
+    "title": "Force Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Force Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "force",
+        "expression": "F=ma",
+        "description": "Net force from mass and acceleration."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic physics engine"
+      }
+    ],
+    "limitations": "Supplied-input arithmetic only; no engineering, operating-limit, regulatory or safety suitability."
+  },
+  {
+    "masterId": 308,
+    "engineId": "physics.power",
+    "version": 1,
+    "slug": "power-calculator",
+    "title": "Power Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Power Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "power",
+        "expression": "P=W/t",
+        "description": "Average power from work or energy transferred over elapsed time."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic physics engine"
+      }
+    ],
+    "limitations": "Supplied-input arithmetic only; no engineering, operating-limit, regulatory or safety suitability."
+  },
+  {
+    "masterId": 310,
+    "engineId": "physics.potential-energy",
+    "version": 1,
+    "slug": "potential-energy-calculator",
+    "title": "Potential Energy Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Potential Energy Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "potential-energy",
+        "expression": "PE=mgh",
+        "description": "Gravitational potential energy relative to the chosen zero-height reference."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic physics engine"
+      }
+    ],
+    "limitations": "Supplied-input arithmetic only; no engineering, operating-limit, regulatory or safety suitability."
+  },
+  {
+    "masterId": 330,
+    "engineId": "chemistry.molecular-weight",
+    "version": 1,
+    "slug": "molecular-weight-calculator",
+    "title": "Molecular Weight Calculator",
+    "category": "science",
+    "delta": "EXISTING_INTERFACE_ENHANCEMENT",
+    "canonicalTitle": "Molecular Weight Calculator",
+    "status": "INTEGRATED_NOT_INDEPENDENTLY_ACCEPTED",
+    "pending": [
+      "independent exact-source methodology/applicability and precision assessment",
+      "authenticated accountable QA adoption under Blueprint 11 and applicable specialist disposition",
+      "full applicable accessibility/security and genuine authenticated history/scenarios/export/entitlement acceptance",
+      "mandatory exact-head CI and applicable protected-source admission",
+      "separate certification and operational publication authorization"
+    ],
+    "methodology": [
+      {
+        "id": "chemistry.molecular-weight",
+        "expression": "M=\u03a3(n\u1d62A\u1d62)",
+        "description": "Formula mass from element counts and standard atomic weights."
+      }
+    ],
+    "sources": [
+      {
+        "label": "CalcuMint deterministic chemistry engine"
+      }
+    ],
+    "limitations": "Uses the retained atomic-weight table and grouped formula grammar. Isotope-specific and hydrate notation are outside this model."
+  }
+]
