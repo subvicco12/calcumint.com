@@ -19,15 +19,21 @@ def _query(c,role,sql):
  result=subprocess.run(['psql','-X','-qAt','-v','ON_ERROR_STOP=1','-v','VERBOSITY=verbose','-h','127.0.0.1','-p',str(c['postgres']['port']),'-U',role,'-d','postgres'],input=sql,text=True,capture_output=True,timeout=30,env=env)
  if result.returncode:
   if 'could not connect' in result.stderr or 'connection to server' in result.stderr:raise ValueError('Disposable PostgreSQL connection unavailable')
-  # Capture verbose diagnostics internally only; never forward PostgreSQL messages.
-  # Classify the primary ERROR line, not SQL context, hints or echoed input.
-  error=re.search(r'^ERROR:\s+([0-9A-Z]{5}):? ?([^\r\n]*)',result.stderr,re.MULTILINE)
+  # Recognize only one complete verbose diagnostic, never an ERROR-shaped substring.
+  # Extra notices/messages, multiline payloads, duplicate fields and truncated or
+  # reordered frames are deliberately generic refusals. Raw stderr stays private.
+  error=re.fullmatch(
+   r'ERROR:  ([0-9A-Z]{5}): ([^\r\n\x00-\x1f\x7f]+)\n'
+   r'(?:CONTEXT:  (PL/pgSQL function inline_code_block line [1-9][0-9]* at RAISE)\n)?'
+   r'LOCATION:  ([a-zA-Z_][a-zA-Z_0-9]*), ([a-zA-Z_][a-zA-Z_0-9]*\.c):[1-9][0-9]*\n',result.stderr)
   state=error.group(1) if error else None
   message=error.group(2) if error else ''
+  location=(error.group(4),error.group(5)) if error else None
   category='QUERY_REFUSED'
-  if state=='P0001' and re.match(r'^UNAPPLIED_ADOPTION1528_(APPLY|REVERSE):',message):category='UNAPPLIED'
-  elif state=='P0001' and message=='EXACT_METADATA_PRECONDITION_MISMATCH':category='EXACT_METADATA'
-  elif state=='22012' and message=='division by zero':category='DIVISION_BY_ZERO'
+  if state=='P0001' and location==('exec_stmt_raise','pl_exec.c'):
+   if message in ('UNAPPLIED_ADOPTION1528_APPLY: no activation authority','UNAPPLIED_ADOPTION1528_REVERSE: no activation authority'):category='UNAPPLIED'
+   elif message=='EXACT_METADATA_PRECONDITION_MISMATCH':category='EXACT_METADATA'
+  elif state=='22012' and message=='division by zero' and location==('int4div','int.c') and error.group(3) is None:category='DIVISION_BY_ZERO'
   raise ValueError('Disposable PostgreSQL '+category+(' SQLSTATE '+state if state else ''))
  return result.stdout.strip()
 def query(c,role,sql):
