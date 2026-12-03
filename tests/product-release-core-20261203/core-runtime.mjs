@@ -13,10 +13,17 @@ export async function qualifyCoreRuntime(db,{owner,reviewer,outsider},checks){
  const rpc=async(name,args,token=owner.access_token)=>{const r=await fetch(db.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{...(token===null?{}:{Authorization:'Bearer '+token}),apikey:db.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});return readQualificationRpcResponse(r);};
  await db.sql("NOTIFY pgrst, 'reload schema';");
  const item={p_calculator_key:'synthetic-core',p_slug:'synthetic-core',p_title:'Synthetic core test',p_category:'Testing',p_risk_class:'standard',p_metadata:{rulePackRequired:false}};
- for(let i=0;i<100;i++){const r=await rpc('create_catalog_calculator_with_audit',item,outsider.access_token);if(r.status!==404){assert(r.status>=400);break;}assert(i<99,'RPC cache readiness');await new Promise(r=>setTimeout(r,50));}
  const rows=()=>db.sql("SELECT jsonb_build_array((SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM public.calculator_catalog_admin c),(SELECT jsonb_agg(to_jsonb(q) ORDER BY id) FROM public.calculator_qa_checks q),(SELECT jsonb_agg(to_jsonb(e) ORDER BY id) FROM public.calculator_review_events e));");
  const sentinels=()=>db.sql("SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM public.calculator_catalog_admin c WHERE calculator_key LIKE 'live-sentinel-%';"),before=await sentinels();
  const receipts=db.authorizationReceipts=[];
+ for(let i=0;i<100;i++){
+  const pre=await rows(),r=await rpc('create_catalog_calculator_with_audit',item,outsider.access_token),post=await rows();
+  receipts.push({callerClass:'outsider-cache-readiness',status:r.status,unchanged:post===pre,beforeSHA256:stateDigest(pre),afterSHA256:stateDigest(post)});
+  assert.equal(post,pre,'Outsider cache readiness mutated rows; HTTP '+r.status);
+  if(r.status!==404){assert(r.status>=400,'Outsider cache readiness HTTP '+r.status);break;}
+  assert(i<99,'RPC cache readiness');await new Promise(r=>setTimeout(r,50));
+ }
+
  for(const [actor,platformRole] of [[owner,'owner'],[reviewer,'reviewer'],[outsider,null]]){
   assertCallerClaims(actor.access_token,actor.user.id,'authenticated');
   const observed=JSON.parse(await db.sql(`SELECT coalesce(json_agg(json_build_object('role',role,'active',active)),'[]'::json) FROM public.platform_admins WHERE user_id='${actor.user.id}';`));
