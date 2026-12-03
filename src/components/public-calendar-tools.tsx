@@ -1,5 +1,7 @@
 'use client';
 
+import {CalculatorAccountActions} from './calculator-account-actions';
+import type {CalculationSnapshot} from '@/lib/calculation-snapshot';
 import { useId, useState, type FormEvent } from 'react';
 import { FinalCalculatorRenderer } from './final-calculator-renderer';
 import { calendarContracts, calendarResult, calendarWorkflows } from '@/lib/worker1-calendar-20261119/cohort';
@@ -22,12 +24,14 @@ export function PublicCalendarTool({ slug }: { slug: string }) {
 
 function CalendarForm({ contract }: { contract: typeof calendarContracts[number] }) {
     const id = useId();
+    const [snapshot,setSnapshot]=useState<CalculationSnapshot|null>(null);
     const [result, setResult] = useState<StructuredCalculationResult | null>(null);
     const [error, setError] = useState('');
     const hasOffsets = contract.fields.some(field => field.kind === 'number');
 
     function calculate(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        setSnapshot(null);
         setResult(null);
         setError('');
         const data = new FormData(event.currentTarget);
@@ -45,7 +49,8 @@ function CalendarForm({ contract }: { contract: typeof calendarContracts[number]
         }
 
         try {
-            const presentation = calendarResult(calendarWorkflows(contract.catalogId).execute(raw));
+            const packet=calendarWorkflows(contract.catalogId).execute(raw);
+            const presentation = calendarResult(packet);
             const primaryResult = { ...presentation.primaryResult, label: labels[contract.catalogId] };
             if (typeof primaryResult.value === 'string' || contract.catalogId === 452) delete primaryResult.unit;
             setResult({
@@ -56,6 +61,7 @@ function CalendarForm({ contract }: { contract: typeof calendarContracts[number]
                     ? { ...metric, value: String(metric.value) }
                     : metric),
             });
+            setSnapshot(packet.snapshot);
         } catch (failure) {
             const message = failure instanceof Error ? failure.message : '';
             if (message === 'asOfDate must not precede birthDate') {
@@ -71,7 +77,7 @@ function CalendarForm({ contract }: { contract: typeof calendarContracts[number]
     return <section aria-label={contract.title} className="calculator-ui" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
         <p>{contract.scope}</p>
         <form aria-label={contract.title} aria-describedby={`${id}-help`} noValidate onSubmit={calculate}
-            onChange={() => { setResult(null); setError(''); }}>
+            onChange={() => { setSnapshot(null);setResult(null); setError(''); }}>
             <p id={`${id}-help`}>Use four-digit dates (YYYY-MM-DD).{hasOffsets && ' Enter negative whole numbers to subtract, or 0 for an unused offset.'}</p>
             {contract.fields.map(field => <label className="field" key={field.key}>
                 <span>{field.label}</span>
@@ -83,5 +89,6 @@ function CalendarForm({ contract }: { contract: typeof calendarContracts[number]
         </form>
         {error && <p role="alert">{error}</p>}
         {result && <FinalCalculatorRenderer result={result} />}
+        <CalculatorAccountActions calculatorSlug={contract.slug} calculatorVersion={contract.version} input={snapshot?.input??{}} output={snapshot?.output??null}/>
     </section>;
 }
