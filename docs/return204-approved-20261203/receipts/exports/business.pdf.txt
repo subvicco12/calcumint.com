@@ -1,0 +1,40 @@
+CalcuMint | Calculation report
+
+
+return-rate-impact-calculator
+Calculator: return-rate-impact-calculator | Engine version: 1
+Raw engine values: full numeric precision; no display rounding or sampled rows.
+Units appear only where supplied by the calculation or bound display metadata.
+Embedded Unicode glyphs are readable.
+Unsupported characters and controls use explicit Unicode escapes.
+Tagged PDF; PDF/UA conformance: UNVERIFIED.
+Text follows document order; charts include complete numeric text alternatives.
+
+
+INPUTS
+input["currency"] = "USD"
+input["sales"] = 100
+input["price"] = "50"
+input["saleCost"] = "20"
+input["refund"] = "50"
+input["returnHandling"] = "4"
+input["incrementalReturnFee"] = "1"
+input["recoveredInventoryValue"] = "15"
+input["beforeRate"] = "0.1"
+input["afterRate"] = "0.2"
+input["returnBoundary"]["returnCostsConfirmed"] = "on"
+input["returnBoundary"]["refundablePriceConfirmed"] = "on"
+input["returnBoundary"]["eligibleInventoryCost"] = "20"
+
+
+RESULTS
+output["currency"] = "USD"
+output["beforeContribution"] = "2600"
+output["afterContribution"] = "2200"
+output["impact"] = "-400"
+
+
+
+
+Engine v1 | Page 1 of 1
+

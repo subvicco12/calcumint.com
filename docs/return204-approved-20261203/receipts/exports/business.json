@@ -1,0 +1,27 @@
+{
+  "calculatorSlug": "return-rate-impact-calculator",
+  "calculatorVersion": 1,
+  "input": {
+    "currency": "USD",
+    "sales": 100,
+    "price": "50",
+    "saleCost": "20",
+    "refund": "50",
+    "returnHandling": "4",
+    "incrementalReturnFee": "1",
+    "recoveredInventoryValue": "15",
+    "beforeRate": "0.1",
+    "afterRate": "0.2",
+    "returnBoundary": {
+      "returnCostsConfirmed": "on",
+      "refundablePriceConfirmed": "on",
+      "eligibleInventoryCost": "20"
+    }
+  },
+  "output": {
+    "currency": "USD",
+    "beforeContribution": "2600",
+    "afterContribution": "2200",
+    "impact": "-400"
+  }
+}

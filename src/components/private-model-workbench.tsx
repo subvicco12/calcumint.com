@@ -2,8 +2,8 @@
 
 import {FinalCalculatorRenderer} from './final-calculator-renderer';
 import { useId, useRef, useState, type FormEvent } from 'react';
-import { z, ZodError } from 'zod';
-import { decimal, subtract, type Rational } from '../calculators/exact-rational';
+import { ZodError } from 'zod';
+import {returnAccountingSchema} from '@/lib/return-rate-capture';
 import { cohortLifetimeValue, returnRateImpact } from '../calculators/business/private-cohort-economics';
 import { suppliedExponentRaceTime, suppliedFactorCarbonFootprint } from '../calculators/private-supplied-forecast-models';
 import styles from './private-model-workbench.module.css';
@@ -74,28 +74,7 @@ const refundablePriceConfirmation: Field = {
     checkbox: true,
 };
 const eligibleInventoryCost = amount('eligibleInventoryCost', 'Eligible inventory cost per sale');
-const returnAccountingSchema = returnRateImpact.inputSchema.pick({
-    price: true, saleCost: true, refund: true, recoveredInventoryValue: true,
-}).extend({
-    returnCostsConfirmed: z.literal('on', { message: 'Confirm that the handling and fee entries contain no duplicate charges.' }),
-    refundablePriceConfirmed: z.literal('on', { message: 'Confirm that the sale price includes all refundable proceeds.' }),
-    eligibleInventoryCost: returnRateImpact.inputSchema.shape.saleCost,
-}).transform(input => ({
-    price: decimal(input.price),
-    saleCost: decimal(input.saleCost),
-    refund: decimal(input.refund),
-    recoveredInventoryValue: decimal(input.recoveredInventoryValue),
-    eligibleInventoryCost: decimal(input.eligibleInventoryCost),
-})).superRefine((input, context) => {
-    function capped(field: 'refund' | 'eligibleInventoryCost' | 'recoveredInventoryValue', cap: Rational, message: string) {
-        if (BigInt(subtract(input[field], cap).numerator) > 0n) {
-            context.addIssue({ code: 'custom', path: [field], message });
-        }
-    }
-    capped('refund', input.price, 'Refund must not exceed the declared refundable sale price.');
-    capped('eligibleInventoryCost', input.saleCost, 'Eligible inventory cost must not exceed the original sale cost.');
-    capped('recoveredInventoryValue', input.eligibleInventoryCost, 'Recovery must not exceed the eligible inventory cost.');
-});
+
 const footprintFields: Field[] = [{ key: 'reportingPeriod', label: 'Reporting period' }, { key: 'boundary', label: 'Reporting boundary' }];
 const raceFields: Field[] = [
     amount('referenceDistanceMetres', 'Reference distance (metres)'),
@@ -134,7 +113,7 @@ export const privateModelProfiles: Profile[] = [
     },
     {
         ...returnRateImpact, title: 'Return Rate Impact', fields: [...returnFields, refundablePriceConfirmation, eligibleInventoryCost, returnCostConfirmation],
-        run(data) {
+        run(data, _count, onSnapshot) {
             const amounts = readFields(data, returnFields);
             returnAccountingSchema.parse({
                 price: amounts.price,
@@ -145,7 +124,9 @@ export const privateModelProfiles: Profile[] = [
                 refundablePriceConfirmed: data.get(refundablePriceConfirmation.key),
                 eligibleInventoryCost: text(data, eligibleInventoryCost.key),
             });
-            const result = returnRateImpact.calculate({ ...amounts, sales: boundedDecimal(data, 'sales', 0n, 1_000_000_000n, true) });
+            const input=returnRateImpact.inputSchema.parse({ ...amounts, sales: boundedDecimal(data, 'sales', 0n, 1_000_000_000n, true) });
+            const result = returnRateImpact.calculate(input);
+            onSnapshot?.({...input,returnBoundary:{returnCostsConfirmed:data.get(returnCostConfirmation.key),refundablePriceConfirmed:data.get(refundablePriceConfirmation.key),eligibleInventoryCost:text(data,eligibleInventoryCost.key)}},result);
             return [
                 money('Before contribution', result.beforeContribution, result.currency),
                 money('After contribution', result.afterContribution, result.currency),
@@ -278,7 +259,7 @@ function ModelForm({ profile,onSnapshot,finalPresentation=false }: { profile: Pr
         <div role={finalPresentation?undefined:"status"} aria-atomic="true">
             {result && <>
                 {profile.resultDisclosure && <p>{profile.resultDisclosure}</p>}
-                {finalPresentation?<FinalCalculatorRenderer result={{primaryResult:{id:"value",label:result[0].label,value:result[0].value},methodology:profile.methodology}}/>:<dl className={styles.result}>
+                {finalPresentation?<FinalCalculatorRenderer result={{primaryResult:{id:"value",label:result[profile.masterId===204?2:0].label,value:result[profile.masterId===204?2:0].value},metrics:profile.masterId===204?result.slice(0,2).map((r,index)=>({id:String(index),label:r.label,value:r.value})):undefined,methodology:profile.methodology}}/>:<dl className={styles.result}>
                     {result.map(({ label, value }, index) => <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}
                 </dl>}
             </>}
@@ -303,4 +284,9 @@ export function PrivateModelWorkbench() {
 /** Existing exact cohort form only; no activation or new financial assumptions. */
 export function CohortLifetimeValuePublicForm({onSnapshot}:{onSnapshot:SnapshotCallback}){
  return <ModelForm profile={privateModelProfiles.find(row=>row.masterId===173)!} onSnapshot={onSnapshot} finalPresentation/>;
+}
+
+/** Retained before/after form with original confirmations and exact caps. */
+export function ReturnRateImpactPublicForm({onSnapshot}:{onSnapshot:SnapshotCallback}){
+ return <ModelForm profile={privateModelProfiles.find(row=>row.masterId===204)!} onSnapshot={onSnapshot} finalPresentation/>;
 }
