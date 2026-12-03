@@ -48,3 +48,20 @@ it('links #440 refused precision to the value without leaving a capturable resul
  expect(value.hasAttribute('aria-describedby')).toBe(false);
  expect(state.account?.calculatorVersion).toBe(1);
 });
+
+it.each(['energy-converter','power-converter'])('swaps %s unit selections without rounding or replacing entered value',slug=>{
+ state.plan='free';render(<Publication20Tool slug={slug}/>);
+ const value=screen.getByLabelText('Value') as HTMLInputElement;
+ fireEvent.change(value,{target:{value:'0.01001'}});
+ const from=(screen.getByLabelText('From unit') as HTMLSelectElement).value,to=(screen.getByLabelText('To unit') as HTMLSelectElement).value;
+ fireEvent.click(screen.getByRole('button',{name:'Swap units'}));
+ expect((screen.getByLabelText('From unit') as HTMLSelectElement).value).toBe(to);
+ expect((screen.getByLabelText('To unit') as HTMLSelectElement).value).toBe(from);
+ expect(value.value).toBe('0.01001');expect(state.account?.input).toMatchObject({value:0.01001,fromUnit:to,toUnit:from});
+ fireEvent.change(value,{target:{value:''}});fireEvent.click(screen.getByRole('button',{name:'Swap units'}));expect(state.account?.output).toBeNull();expect(value.value).toBe('');
+});
+it.each(['energy-converter','power-converter'])('links %s numeric-range refusal to its value field',slug=>{
+ state.plan='free';render(<Publication20Tool slug={slug}/>);const value=screen.getByLabelText('Value');
+ fireEvent.change(value,{target:{value:'1e-310'}});expect(state.account?.output).toBeNull();expect(value.getAttribute('aria-invalid')).toBe('true');expect(document.getElementById(value.getAttribute('aria-describedby')!)).toBe(screen.getByRole('alert'));
+ fireEvent.change(value,{target:{value:'1'}});expect(screen.queryByRole('alert')).toBeNull();expect(value.getAttribute('aria-invalid')).toBe('false');
+});
