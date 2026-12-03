@@ -1,3 +1,4 @@
+import {energyContracts,verifyElectricalEnergySnapshot} from './sole-electrical-energy-20261119/cohort';
 import {everydayContracts,verifyEverydaySnapshot} from './worker3-everyday-sports-20261118/cohort';
 import {calendarContracts,verifyCalendarSnapshot} from './worker1-calendar-20261119/cohort';
 import {unifiedPublicBindings} from '@/calculators/unified-public-bindings';
@@ -22,6 +23,7 @@ import {verifyCidrSnapshot} from './technology-cidr-snapshot-verification';
 export function verifyRegisteredSnapshot(raw:unknown){
  const clean=copyCalculationData({value:raw},{}).input.value;
  const slug=clean&&typeof clean==='object'&&!Array.isArray(clean)?(clean as Record<string,unknown>).calculatorSlug:undefined;
+ if(energyContracts.some(row=>row.slug===slug))return verifyElectricalEnergySnapshot(clean);
  if(everydayContracts.some(row=>row.slug===slug))return verifyEverydaySnapshot(clean);
  if(calendarContracts.some(row=>row.slug===slug))return verifyCalendarSnapshot(clean);
  if(unifiedPublicBindings.some(row=>slug===row.slug||slug===row.historicalSlug))return verifyUnifiedPublicSnapshot(clean);
