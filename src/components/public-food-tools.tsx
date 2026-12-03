@@ -1,10 +1,12 @@
 'use client';
 
+import {copyCalculationData} from '@/lib/calculation-snapshot';
+import {CalculatorAccountActions} from './calculator-account-actions';
 import { useId, useState, type FormEvent } from 'react';
 import { runCalculator } from '@/calculators/engine';
 import type { CalculatorDefinition } from '@/calculators/types';
 import { bakersPercentageCalculator, doughHydrationCalculator } from '@/calculators/food/catalog-batch-1';
-import { nutritionScalingCalculator, recipeScalingCalculator, servingSizeCalculator } from '@/calculators/food/catalog-batch-2';
+import { coffeeRatioCalculator,waterToRiceRatioCalculator,nutritionScalingCalculator, recipeScalingCalculator, servingSizeCalculator } from '@/calculators/food/catalog-batch-2';
 import { cakePanConversionCalculator } from '@/calculators/food/catalog-batch-3';
 import { requiredCalculatorNumber } from '@/lib/registered-input-successor';
 import { FinalCalculatorRenderer } from './final-calculator-renderer';
@@ -20,11 +22,13 @@ function profile<I extends Record<string, number>>(
 ) {
     return {
         definition, fields, resultLabel, units, outputUnit,
-        calculate: (input: Record<string, number>) => runCalculator(definition, input).output.value,
+        calculate: (input: Record<string, number>) => runCalculator(definition, input).output,
     };
 }
 
 const tools = [
+    profile(coffeeRatioCalculator,[{key:'waterGrams',label:'Water mass (g)'},{key:'waterToCoffeeRatio',label:'Supplied water-to-coffee mass ratio',positive:true}],'Coffee mass','Supply your own mass ratio. No preferred brewing ratio or safety process is prescribed.','g'),
+    profile(waterToRiceRatioCalculator,[{key:'riceAmount',label:'Rice amount'},{key:'waterPerRiceUnit',label:'Supplied water amount per rice unit'}],'Water amount','Use consistent supplied units and ratio. This is quantity arithmetic, not cooking time, doneness or food-safety guidance.'),
     profile(recipeScalingCalculator, [
         { key: 'originalServings', label: 'Original servings', positive: true },
         { key: 'targetServings', label: 'Target servings' },
@@ -65,11 +69,13 @@ export function PublicFoodTool({ slug }: { slug: string }) {
 function FoodForm({ tool }: { tool: typeof tools[number] }) {
     const id = useId();
     const [result, setResult] = useState<number | null>(null);
+    const [captured,setCaptured]=useState<ReturnType<typeof copyCalculationData>|null>(null);
     const [error, setError] = useState('');
     const [invalidField, setInvalidField] = useState('');
     const { definition, fields } = tool;
 
     function clear() {
+        setCaptured(null);
         setResult(null);
         setError('');
         setInvalidField('');
@@ -94,7 +100,10 @@ function FoodForm({ tool }: { tool: typeof tools[number] }) {
             input[field.key] = value;
         }
         try {
-            setResult(tool.calculate(input));
+            const output=tool.calculate(input);
+            const saved=copyCalculationData(input,output);
+            setCaptured(saved);
+            setResult(output.value);
         } catch {
             setError('The calculation is outside the supported input or result range.');
         }
@@ -119,5 +128,6 @@ function FoodForm({ tool }: { tool: typeof tools[number] }) {
             methodology: definition.formulas[0].description,
             sources: definition.sources,
         }} />}
+        <CalculatorAccountActions calculatorSlug={definition.slug} calculatorVersion={definition.version} input={captured?.input??{}} output={captured?.output??null}/>
     </section>;
 }
