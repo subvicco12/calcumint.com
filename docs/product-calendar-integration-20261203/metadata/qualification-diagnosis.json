@@ -1,0 +1,400 @@
+{
+  "historicalSHA256": "56b55a34c29d2c0dc60863da60df510d5a70d962edbc6582591ba025a756c3f1",
+  "workCaptureSHA256": "8e564644aabd0db81afd5cdaf131577968b732578fd9e24f494f0ae6e4e2668a",
+  "changedRows": 31,
+  "changedFields": 33,
+  "sections": {
+    "triggers": 10,
+    "constraints": 4,
+    "policies": 19
+  },
+  "allOtherProjectedValuesEqual": true,
+  "diagnosticReconstructionEqualsCurrentRawBytes": true,
+  "diagnosticOnly": true,
+  "preimageAssertionChanged": false,
+  "qualificationDifferences": [
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_catalog_admin",
+        "id": "calculator_catalog_derived_source_count"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER calculator_catalog_derived_source_count BEFORE INSERT OR UPDATE OF source_count ON public.calculator_catalog_admin FOR EACH ROW EXECUTE FUNCTION public.enforce_derived_source_count()",
+      "after": "CREATE TRIGGER calculator_catalog_derived_source_count BEFORE INSERT OR UPDATE OF source_count ON public.calculator_catalog_admin FOR EACH ROW EXECUTE FUNCTION enforce_derived_source_count()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_catalog_admin",
+        "id": "calculator_publish_gate_before_update"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER calculator_publish_gate_before_update BEFORE UPDATE ON public.calculator_catalog_admin FOR EACH ROW EXECUTE FUNCTION public.enforce_calculator_publish_gate()",
+      "after": "CREATE TRIGGER calculator_publish_gate_before_update BEFORE UPDATE ON public.calculator_catalog_admin FOR EACH ROW EXECUTE FUNCTION enforce_calculator_publish_gate()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_catalog_admin",
+        "id": "calculator_reviewer_assignment_authority"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER calculator_reviewer_assignment_authority BEFORE INSERT OR UPDATE OF reviewer_id ON public.calculator_catalog_admin FOR EACH ROW EXECUTE FUNCTION public.enforce_reviewer_assignment_authority()",
+      "after": "CREATE TRIGGER calculator_reviewer_assignment_authority BEFORE INSERT OR UPDATE OF reviewer_id ON public.calculator_catalog_admin FOR EACH ROW EXECUTE FUNCTION enforce_reviewer_assignment_authority()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_qa_checks",
+        "id": "calculator_qa_certification_after_write"
+      },
+      "field": "definition",
+      "before": "CREATE CONSTRAINT TRIGGER calculator_qa_certification_after_write AFTER INSERT OR DELETE OR UPDATE ON public.calculator_qa_checks DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.enforce_qa_evidence_certification()",
+      "after": "CREATE CONSTRAINT TRIGGER calculator_qa_certification_after_write AFTER INSERT OR DELETE OR UPDATE ON public.calculator_qa_checks DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_qa_evidence_certification()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_qa_checks",
+        "id": "calculator_qa_evidence_authority_before_write"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER calculator_qa_evidence_authority_before_write BEFORE INSERT OR DELETE OR UPDATE ON public.calculator_qa_checks FOR EACH ROW EXECUTE FUNCTION public.enforce_qa_evidence_authority()",
+      "after": "CREATE TRIGGER calculator_qa_evidence_authority_before_write BEFORE INSERT OR DELETE OR UPDATE ON public.calculator_qa_checks FOR EACH ROW EXECUTE FUNCTION enforce_qa_evidence_authority()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_qa_checks",
+        "id": "qa_failed_alert_after_update"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER qa_failed_alert_after_update AFTER UPDATE ON public.calculator_qa_checks FOR EACH ROW EXECUTE FUNCTION public.raise_failed_qa_alert()",
+      "after": "CREATE TRIGGER qa_failed_alert_after_update AFTER UPDATE ON public.calculator_qa_checks FOR EACH ROW EXECUTE FUNCTION raise_failed_qa_alert()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_source_evidence",
+        "id": "calculator_source_evidence_certification_after_write"
+      },
+      "field": "definition",
+      "before": "CREATE CONSTRAINT TRIGGER calculator_source_evidence_certification_after_write AFTER INSERT OR DELETE OR UPDATE ON public.calculator_source_evidence DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.enforce_source_evidence_certification()",
+      "after": "CREATE CONSTRAINT TRIGGER calculator_source_evidence_certification_after_write AFTER INSERT OR DELETE OR UPDATE ON public.calculator_source_evidence DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_source_evidence_certification()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_source_evidence",
+        "id": "calculator_source_evidence_stamp_before_write"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER calculator_source_evidence_stamp_before_write BEFORE INSERT OR UPDATE ON public.calculator_source_evidence FOR EACH ROW EXECUTE FUNCTION public.stamp_source_evidence_review()",
+      "after": "CREATE TRIGGER calculator_source_evidence_stamp_before_write BEFORE INSERT OR UPDATE ON public.calculator_source_evidence FOR EACH ROW EXECUTE FUNCTION stamp_source_evidence_review()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.calculator_source_evidence",
+        "id": "calculator_source_evidence_sync_count_after_write"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER calculator_source_evidence_sync_count_after_write AFTER INSERT OR DELETE OR UPDATE ON public.calculator_source_evidence FOR EACH ROW EXECUTE FUNCTION public.sync_source_evidence_count()",
+      "after": "CREATE TRIGGER calculator_source_evidence_sync_count_after_write AFTER INSERT OR DELETE OR UPDATE ON public.calculator_source_evidence FOR EACH ROW EXECUTE FUNCTION sync_source_evidence_count()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "triggers",
+      "identity": {
+        "table": "public.platform_admins",
+        "id": "protect_active_ymyl_reviewer_authority_before_update"
+      },
+      "field": "definition",
+      "before": "CREATE TRIGGER protect_active_ymyl_reviewer_authority_before_update BEFORE UPDATE OF active, role ON public.platform_admins FOR EACH ROW EXECUTE FUNCTION public.protect_active_ymyl_reviewer_authority()",
+      "after": "CREATE TRIGGER protect_active_ymyl_reviewer_authority_before_update BEFORE UPDATE OF active, role ON public.platform_admins FOR EACH ROW EXECUTE FUNCTION protect_active_ymyl_reviewer_authority()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "constraints",
+      "identity": {
+        "table": "public.admin_alerts",
+        "name": "admin_alerts_calculator_id_fkey"
+      },
+      "field": "definition",
+      "before": "FOREIGN KEY (calculator_id) REFERENCES public.calculator_catalog_admin(id) ON DELETE CASCADE",
+      "after": "FOREIGN KEY (calculator_id) REFERENCES calculator_catalog_admin(id) ON DELETE CASCADE",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "constraints",
+      "identity": {
+        "table": "public.calculator_qa_checks",
+        "name": "calculator_qa_checks_calculator_id_fkey"
+      },
+      "field": "definition",
+      "before": "FOREIGN KEY (calculator_id) REFERENCES public.calculator_catalog_admin(id) ON DELETE CASCADE",
+      "after": "FOREIGN KEY (calculator_id) REFERENCES calculator_catalog_admin(id) ON DELETE CASCADE",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "constraints",
+      "identity": {
+        "table": "public.calculator_review_events",
+        "name": "calculator_review_events_calculator_id_fkey"
+      },
+      "field": "definition",
+      "before": "FOREIGN KEY (calculator_id) REFERENCES public.calculator_catalog_admin(id) ON DELETE CASCADE",
+      "after": "FOREIGN KEY (calculator_id) REFERENCES calculator_catalog_admin(id) ON DELETE CASCADE",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "constraints",
+      "identity": {
+        "table": "public.calculator_source_evidence",
+        "name": "calculator_source_evidence_calculator_id_fkey"
+      },
+      "field": "definition",
+      "before": "FOREIGN KEY (calculator_id) REFERENCES public.calculator_catalog_admin(id) ON DELETE CASCADE",
+      "after": "FOREIGN KEY (calculator_id) REFERENCES calculator_catalog_admin(id) ON DELETE CASCADE",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "admin_alerts",
+        "policyname": "alerts_admin_read"
+      },
+      "field": "qual",
+      "before": "public.is_platform_admin()",
+      "after": "is_platform_admin()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "admin_alerts",
+        "policyname": "alerts_admin_update"
+      },
+      "field": "qual",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_bulk_jobs",
+        "policyname": "jobs_admin_insert"
+      },
+      "field": "with_check",
+      "before": "(public.has_platform_role(ARRAY['owner'::text, 'admin'::text]) AND (requested_by = ( SELECT auth.uid() AS uid)))",
+      "after": "(has_platform_role(ARRAY['owner'::text, 'admin'::text]) AND (requested_by = ( SELECT auth.uid() AS uid)))",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_bulk_jobs",
+        "policyname": "jobs_admin_read"
+      },
+      "field": "qual",
+      "before": "public.is_platform_admin()",
+      "after": "is_platform_admin()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_catalog_admin",
+        "policyname": "catalog_admin_read"
+      },
+      "field": "qual",
+      "before": "public.is_platform_admin()",
+      "after": "is_platform_admin()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_catalog_admin",
+        "policyname": "catalog_editor_insert"
+      },
+      "field": "with_check",
+      "before": "(public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text, 'editor'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))",
+      "after": "(has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text, 'editor'::text]) AND (created_by = ( SELECT auth.uid() AS uid)))",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_catalog_admin",
+        "policyname": "catalog_editor_update"
+      },
+      "field": "qual",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text, 'editor'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text, 'editor'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_qa_checks",
+        "policyname": "qa_admin_read"
+      },
+      "field": "qual",
+      "before": "public.is_platform_admin()",
+      "after": "is_platform_admin()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_qa_checks",
+        "policyname": "qa_reviewer_delete"
+      },
+      "field": "qual",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_qa_checks",
+        "policyname": "qa_reviewer_insert"
+      },
+      "field": "with_check",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_qa_checks",
+        "policyname": "qa_reviewer_update"
+      },
+      "field": "qual",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_qa_checks",
+        "policyname": "qa_reviewer_update"
+      },
+      "field": "with_check",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_review_events",
+        "policyname": "events_admin_insert"
+      },
+      "field": "with_check",
+      "before": "(public.is_platform_admin() AND (actor_id = ( SELECT auth.uid() AS uid)))",
+      "after": "(is_platform_admin() AND (actor_id = ( SELECT auth.uid() AS uid)))",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_review_events",
+        "policyname": "events_admin_read"
+      },
+      "field": "qual",
+      "before": "public.is_platform_admin()",
+      "after": "is_platform_admin()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_source_evidence",
+        "policyname": "source_evidence_admin_delete"
+      },
+      "field": "qual",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_source_evidence",
+        "policyname": "source_evidence_admin_read"
+      },
+      "field": "qual",
+      "before": "public.is_platform_admin()",
+      "after": "is_platform_admin()",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_source_evidence",
+        "policyname": "source_evidence_reviewer_insert"
+      },
+      "field": "with_check",
+      "before": "(public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text]) AND (reviewed_by = ( SELECT auth.uid() AS uid)))",
+      "after": "(has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text]) AND (reviewed_by = ( SELECT auth.uid() AS uid)))",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_source_evidence",
+        "policyname": "source_evidence_reviewer_update"
+      },
+      "field": "qual",
+      "before": "public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "after": "has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text])",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    },
+    {
+      "section": "policies",
+      "identity": {
+        "schemaname": "public",
+        "tablename": "calculator_source_evidence",
+        "policyname": "source_evidence_reviewer_update"
+      },
+      "field": "with_check",
+      "before": "(public.has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text]) AND (reviewed_by = ( SELECT auth.uid() AS uid)))",
+      "after": "(has_platform_role(ARRAY['owner'::text, 'admin'::text, 'reviewer'::text]) AND (reviewed_by = ( SELECT auth.uid() AS uid)))",
+      "classification": "PUBLIC_SCHEMA_QUALIFICATION_ONLY_NOT_APPROVAL"
+    }
+  ],
+  "nextRequiredVerification": "Work repeats original READ ONLY capture with SET LOCAL search_path=pg_catalog and records actual context; no assumed semantic equivalence/admission"
+}

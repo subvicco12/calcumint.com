@@ -1,0 +1,43 @@
+
+ RUN  v3.2.7 /workspace/calcumint-product-calendar-integration-20261203
+
+ ❯ src/components/calendar-integration-20261203.test.tsx (18 tests | 1 failed | 17 skipped) 16ms
+   × Calendar shared dispatcher integration, no publication activation > dispatches catalog 443 to the existing form 15ms
+     → expected '<p class="muted">This calculator does…' not to contain 'does not yet have a public interface'
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 444 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 445 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 446 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 451 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 452 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 455 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 456 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > dispatches catalog 457 to the existing form
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 443
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 444
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 445
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 446
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 451
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 452
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 455
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 456
+   ↓ Calendar shared dispatcher integration, no publication activation > retains unpublished/unavailable denial for catalog 457
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/calendar-integration-20261203.test.tsx > Calendar shared dispatcher integration, no publication activation > dispatches catalog 443 to the existing form
+AssertionError: expected '<p class="muted">This calculator does…' not to contain 'does not yet have a public interface'
+
+Expected: "does not yet have a public interface"
+Received: "<p class="muted">This calculator does not yet have a public interface.</p>"
+
+ ❯ src/components/calendar-integration-20261203.test.tsx:9:175
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  03:02:27
+   Duration  4.97s (transform 2.75s, setup 19ms, collect 3.91s, tests 16ms, environment 567ms, prepare 101ms)
+

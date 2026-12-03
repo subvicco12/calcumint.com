@@ -1,0 +1,45 @@
+{
+  "scope": "Representative shared-dispatcher loopback checks; no production/account/publication assertion",
+  "journeys": [
+    {
+      "slug": "age-calculator",
+      "width": 360,
+      "input": {
+        "birthDate": "2000-02-29",
+        "asOfDate": "2024-02-29"
+      },
+      "expected": "24 years",
+      "observed": "24 years",
+      "staleCleared": true,
+      "invalidRefusalAndKeyboardRecovery": true,
+      "axeViolations": []
+    },
+    {
+      "slug": "date-add-subtract-calculator",
+      "width": 360,
+      "input": {
+        "date": "2024-03-31",
+        "years": "0",
+        "months": "-1",
+        "days": "0"
+      },
+      "expected": "2024-02-29",
+      "observed": "2024-02-29",
+      "staleCleared": true,
+      "invalidRefusalAndKeyboardRecovery": true,
+      "axeViolations": []
+    },
+    {
+      "slug": "week-number-calculator",
+      "width": 360,
+      "input": {
+        "date": "2021-01-01"
+      },
+      "expected": "53",
+      "observed": "53",
+      "staleCleared": true,
+      "invalidRefusalAndKeyboardRecovery": true,
+      "axeViolations": []
+    }
+  ]
+}
