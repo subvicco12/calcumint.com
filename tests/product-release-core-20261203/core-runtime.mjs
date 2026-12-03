@@ -1,3 +1,4 @@
+import {qualifyPositivePublication,readQualificationRpcResponse,assertVoidRpcSuccess} from './positive-publication.mjs';
 /** Synthetic disposable fixtures only; no production client or publication. */
 import assert from 'node:assert/strict';
 export async function seedCoreFixture(db){
@@ -8,7 +9,7 @@ export async function seedCoreFixture(db){
  return {owner,reviewer,outsider};
 }
 export async function qualifyCoreRuntime(db,{owner,reviewer,outsider},checks){
- const rpc=async(name,args,token=owner.access_token)=>{const r=await fetch(db.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:db.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});return{status:r.status,body:await r.json()};};
+ const rpc=async(name,args,token=owner.access_token)=>{const r=await fetch(db.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:db.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});return readQualificationRpcResponse(r);};
  await db.sql("NOTIFY pgrst, 'reload schema';");
  const item={p_calculator_key:'synthetic-core',p_slug:'synthetic-core',p_title:'Synthetic core test',p_category:'Testing',p_risk_class:'standard',p_metadata:{rulePackRequired:false}};
  for(let i=0;i<100;i++){const r=await rpc('create_catalog_calculator_with_audit',item,outsider.access_token);if(r.status!==404){assert(r.status>=400);break;}assert(i<99,'RPC cache readiness');await new Promise(r=>setTimeout(r,50));}
@@ -20,9 +21,11 @@ export async function qualifyCoreRuntime(db,{owner,reviewer,outsider},checks){
  await db.sql("CREATE FUNCTION public.core_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Synthetic core audit failure'; END $$;CREATE TRIGGER core_audit_failure BEFORE INSERT ON public.calculator_review_events FOR EACH ROW EXECUTE FUNCTION public.core_audit_failure();");
  for(const[name,args]of operations){const pre=await rows();const r=await rpc(name,args);assert(r.status>=400);assert.equal(r.body.message,'Synthetic core audit failure');assert.equal(await rows(),pre);}
  await db.sql('DROP TRIGGER core_audit_failure ON public.calculator_review_events;DROP FUNCTION public.core_audit_failure();');
- for(const[name,args]of operations.slice(1)){const r=await rpc(name,args);assert.equal(r.status,200,name+' failed');}
+ for(const[name,args]of operations.slice(1)){const r=await rpc(name,args);assertVoidRpcSuccess(r,name+' failed');}
  const pre=await rows();assert((await rpc('transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'draft',p_target_lifecycle:'review'})).status>=400);assert.equal(await rows(),pre);
  for(const token of [outsider.access_token,db.anonKey]){assert((await rpc('assign_calculator_reviewer',{p_calculator_id:id,p_reviewer_id:reviewer.user.id},token)).status>=400);assert((await rpc('record_calculator_qa_decision',{p_calculator_id:id,p_check_type:'engine-tests',p_status:'passed',p_details:'Synthetic only'},token)).status>=400);assert((await rpc('transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'review',p_target_lifecycle:'certified'},token)).status>=400);}
  assert.equal(await rows(),pre);assert.equal(await sentinels(),before);
+ const publication=await qualifyPositivePublication(db,{owner,reviewer,outsider},id,rpc,rows,sentinels,before,checks);
  checks.push('Genuine JWT four ordinary RPC journeys, anon/outsider denial, stale transition refusal and four injected audit failures roll back rows;209 synthetic published tuples preserved');
+ return publication;
 }
