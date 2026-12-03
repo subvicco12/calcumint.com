@@ -20,7 +20,8 @@ def _query(c,role,sql):
  if result.returncode:
   if 'could not connect' in result.stderr or 'connection to server' in result.stderr:raise ValueError('Disposable PostgreSQL connection unavailable')
   state=re.search(r'ERROR:\s+([0-9A-Z]{5})\b',result.stderr)
-  raise ValueError('Disposable PostgreSQL query refused'+(' SQLSTATE '+state.group(1) if state else ''))
+  category=next((label for marker,label in [('UNAPPLIED','UNAPPLIED'),('EXACT_METADATA','EXACT_METADATA'),('division by zero','DIVISION_BY_ZERO')] if marker in result.stderr),'QUERY_REFUSED')
+  raise ValueError('Disposable PostgreSQL '+category+(' SQLSTATE '+state.group(1) if state else ''))
  return result.stdout.strip()
 def query(c,role,sql):
  require(role in ('postgres','solo440_executor'),'Unapproved disposable role')

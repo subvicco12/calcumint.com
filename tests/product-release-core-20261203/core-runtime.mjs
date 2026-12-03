@@ -1,0 +1,28 @@
+/** Synthetic disposable fixtures only; no production client or publication. */
+import assert from 'node:assert/strict';
+export async function seedCoreFixture(db){
+ const signup=async name=>{const r=await fetch(db.url+'/auth/v1/signup',{method:'POST',headers:{apikey:db.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:name+'@example.invalid',password:'Synthetic-fixture-pass-123!'})});assert.equal(r.status,200,'Synthetic signup failed');return r.json();};
+ const owner=await signup('core-owner'),reviewer=await signup('core-reviewer'),outsider=await signup('core-outsider');
+ for(const user of [owner,reviewer,outsider])assert.match(user.user.id,/^[0-9a-f-]{36}$/);
+ await db.sql(`INSERT INTO public.platform_admins(user_id,role) VALUES('${owner.user.id}','owner'),('${reviewer.user.id}','reviewer');BEGIN;SET LOCAL session_replication_role=replica;INSERT INTO public.calculator_catalog_admin(calculator_key,slug,title,category,risk_class,lifecycle,metadata,created_by) SELECT 'live-sentinel-'||g,'live-sentinel-'||g,'Synthetic published sentinel','Testing','standard','published','{"rulePackRequired":false}'::jsonb,'${owner.user.id}' FROM generate_series(1,209) g;COMMIT;`);
+ return {owner,reviewer,outsider};
+}
+export async function qualifyCoreRuntime(db,{owner,reviewer,outsider},checks){
+ const rpc=async(name,args,token=owner.access_token)=>{const r=await fetch(db.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:db.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});return{status:r.status,body:await r.json()};};
+ await db.sql("NOTIFY pgrst, 'reload schema';");
+ const item={p_calculator_key:'synthetic-core',p_slug:'synthetic-core',p_title:'Synthetic core test',p_category:'Testing',p_risk_class:'standard',p_metadata:{rulePackRequired:false}};
+ for(let i=0;i<100;i++){const r=await rpc('create_catalog_calculator_with_audit',item,outsider.access_token);if(r.status!==404){assert(r.status>=400);break;}assert(i<99,'RPC cache readiness');await new Promise(r=>setTimeout(r,50));}
+ const rows=()=>db.sql("SELECT jsonb_build_array((SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM public.calculator_catalog_admin c),(SELECT jsonb_agg(to_jsonb(q) ORDER BY id) FROM public.calculator_qa_checks q),(SELECT jsonb_agg(to_jsonb(e) ORDER BY id) FROM public.calculator_review_events e));");
+ const sentinels=()=>db.sql("SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM public.calculator_catalog_admin c WHERE calculator_key LIKE 'live-sentinel-%';"),before=await sentinels();
+ const initial=await rows();for(const token of [reviewer.access_token,outsider.access_token,db.anonKey])assert((await rpc('create_catalog_calculator_with_audit',item,token)).status>=400);assert.equal(await rows(),initial);
+ const created=await rpc('create_catalog_calculator_with_audit',item);assert.equal(created.status,200);const id=created.body;assert.match(id,/^[0-9a-f-]{36}$/);
+ const operations=[['create_catalog_calculator_with_audit',{...item,p_calculator_key:'audit-failure',p_slug:'audit-failure'}],['assign_calculator_reviewer',{p_calculator_id:id,p_reviewer_id:reviewer.user.id}],['record_calculator_qa_decision',{p_calculator_id:id,p_check_type:'engine-tests',p_status:'passed',p_details:'Synthetic only'}],['transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'draft',p_target_lifecycle:'review'}]];
+ await db.sql("CREATE FUNCTION public.core_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Synthetic core audit failure'; END $$;CREATE TRIGGER core_audit_failure BEFORE INSERT ON public.calculator_review_events FOR EACH ROW EXECUTE FUNCTION public.core_audit_failure();");
+ for(const[name,args]of operations){const pre=await rows();const r=await rpc(name,args);assert(r.status>=400);assert.equal(r.body.message,'Synthetic core audit failure');assert.equal(await rows(),pre);}
+ await db.sql('DROP TRIGGER core_audit_failure ON public.calculator_review_events;DROP FUNCTION public.core_audit_failure();');
+ for(const[name,args]of operations.slice(1)){const r=await rpc(name,args);assert.equal(r.status,200,name+' failed');}
+ const pre=await rows();assert((await rpc('transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'draft',p_target_lifecycle:'review'})).status>=400);assert.equal(await rows(),pre);
+ for(const token of [outsider.access_token,db.anonKey]){assert((await rpc('assign_calculator_reviewer',{p_calculator_id:id,p_reviewer_id:reviewer.user.id},token)).status>=400);assert((await rpc('record_calculator_qa_decision',{p_calculator_id:id,p_check_type:'engine-tests',p_status:'passed',p_details:'Synthetic only'},token)).status>=400);assert((await rpc('transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'review',p_target_lifecycle:'certified'},token)).status>=400);}
+ assert.equal(await rows(),pre);assert.equal(await sentinels(),before);
+ checks.push('Genuine JWT four ordinary RPC journeys, anon/outsider denial, stale transition refusal and four injected audit failures roll back rows;209 synthetic published tuples preserved');
+}

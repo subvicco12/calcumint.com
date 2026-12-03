@@ -17,6 +17,7 @@ export function validateConfig(c,context){
  assert.deepEqual(Object.keys(c.serviceIds).sort(),['gotrue','postgres','postgrest']);for(const id of Object.values(c.serviceIds))assert.match(id,/^[0-9a-f]{64}$/);
  return c;
 }
+export function safeDisposableError(raw){const text=String(raw).trim();return /^Disposable PostgreSQL (UNAPPLIED|EXACT_METADATA|DIVISION_BY_ZERO|QUERY_REFUSED)( SQLSTATE [0-9A-Z]{5})?$/.test(text)?text:'Disposable SQL client refused';}
 async function ready(check){const end=Date.now()+30000;for(;;){try{return await check()}catch(e){if(Date.now()>=end)throw e;await new Promise(r=>setTimeout(r,100));}}}
 export async function startServiceFixture({initializeSchema:schemaInitializer=initializeSchema,jwtExpirySeconds}={}){
  // Service JWT expiry is configured before startup; do not silently retarget it.
@@ -26,7 +27,7 @@ export async function startServiceFixture({initializeSchema:schemaInitializer=in
  const configPath=process.env.CALCUMINT_SERVICE_CONFIG;assert(configPath,'Missing disposable service config');
  const st=await lstat(configPath);assert(st.isFile()&&!st.isSymbolicLink()&&(st.mode&0o077)===0,'Private regular service config required');
  const config=validateConfig(JSON.parse(await readFile(configPath,'utf8')),{runId:process.env.GITHUB_RUN_ID,workflowSha:process.env.GITHUB_WORKFLOW_SHA});
- const sql=(q)=>new Promise((resolve,reject)=>{const p=spawn('python3',['-I',fileURLToPath(new URL('./sql-client.py',import.meta.url)),configPath,'postgres'],{env:{PATH:process.env.PATH,GITHUB_RUN_ID:config.runId,GITHUB_WORKFLOW_SHA:config.workflowSha},stdio:['pipe','pipe','pipe'],timeout:30000});let out='';p.stdout.on('data',b=>out+=b);p.stderr.resume();p.on('error',reject);p.on('close',code=>code===0?resolve(out.trim()):reject(Error('Disposable SQL client refused')));p.stdin.end(q);});
+ const sql=(q)=>new Promise((resolve,reject)=>{const p=spawn('python3',['-I',fileURLToPath(new URL('./sql-client.py',import.meta.url)),configPath,'postgres'],{env:{PATH:process.env.PATH,GITHUB_RUN_ID:config.runId,GITHUB_WORKFLOW_SHA:config.workflowSha},stdio:['pipe','pipe','pipe'],timeout:30000});let out='',err='';p.stdout.on('data',b=>out+=b);p.stderr.on('data',b=>{if(err.length<512)err+=b.toString().slice(0,512-err.length);});p.on('error',reject);p.on('close',code=>code===0?resolve(out.trim()):reject(Error(safeDisposableError(err))));p.stdin.end(q);});
  assert.equal(await sql('SHOW server_version_num;'),'170006','Pinned PostgreSQL version differs');
  const identity=JSON.parse(await sql('SELECT row_to_json(x) FROM calcumint_disposable.identity x;'));
  assert.equal(identity.run_id,config.runId);assert.equal(identity.workflow_sha,config.workflowSha);assert.equal(identity.service_id,config.serviceIds.postgres);

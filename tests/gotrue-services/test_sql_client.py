@@ -12,4 +12,13 @@ class ClientTests(unittest.TestCase):
  def test_rejects_unapproved_role_before_connect(self):
   m=self.load()
   with self.assertRaises(ValueError):m.query({'postgres':{}},'untrusted-role','SELECT 1')
-if __name__=='__main__':unittest.main()
+ def test_safe_failure_categories(self):
+  from unittest.mock import patch
+  from types import SimpleNamespace
+  m=self.load();c={'postgres':{'port':55432}}
+  cases=[('UNAPPLIED held secret-value','UNAPPLIED'),('EXACT_METADATA secret-value','EXACT_METADATA'),('division by zero secret-value','DIVISION_BY_ZERO'),('other secret-value','QUERY_REFUSED')]
+  for message,category in cases:
+   with patch.object(m.subprocess,'run',return_value=SimpleNamespace(returncode=1,stderr='ERROR: P0001 '+message,stdout='')):
+    with self.assertRaisesRegex(ValueError,'^Disposable PostgreSQL '+category+' SQLSTATE P0001$') as caught:m._query(c,'postgres','SELECT 1')
+    self.assertNotIn('secret-value',str(caught.exception))
+if __name__=='__main__' :unittest.main()

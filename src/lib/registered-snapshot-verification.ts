@@ -1,3 +1,5 @@
+import {unifiedPublicBindings} from '@/calculators/unified-public-bindings';
+import {verifyUnifiedPublicSnapshot} from './unified-public-replay';
 import {mechanicsContract,verifyMechanicsSnapshot} from "./worker1-mechanics-20261118/cohort";
 import {physicsQuantityContracts,verifyPhysicsQuantitySnapshot} from "./worker1-waves-circuits-20261118/cohort";
 import {statisticsContracts,verifyStatisticsSnapshot} from './statistics-integration-20261117/cohort';
@@ -18,6 +20,7 @@ import {verifyCidrSnapshot} from './technology-cidr-snapshot-verification';
 export function verifyRegisteredSnapshot(raw:unknown){
  const clean=copyCalculationData({value:raw},{}).input.value;
  const slug=clean&&typeof clean==='object'&&!Array.isArray(clean)?(clean as Record<string,unknown>).calculatorSlug:undefined;
+ if(unifiedPublicBindings.some(row=>slug===row.slug||slug===row.historicalSlug))return verifyUnifiedPublicSnapshot(clean);
  if([307,309,311].some(id=>slug===mechanicsContract(id).slug))return verifyMechanicsSnapshot(clean);
  if(physicsQuantityContracts.some(row=>row.catalogId>=312&&row.catalogId<=315&&row.slug===slug))return verifyPhysicsQuantitySnapshot(clean);
  if(constructionContracts.some(row=>row.slug===slug))return verifyConstructionSnapshot(clean);

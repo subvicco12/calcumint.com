@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{safeDisposableError}from'./fixture.mjs';
+test('preserves bounded refusal category without arbitrary provider response',()=>{for(const category of ['UNAPPLIED','EXACT_METADATA','DIVISION_BY_ZERO','QUERY_REFUSED'])assert.equal(safeDisposableError('Disposable PostgreSQL '+category+' SQLSTATE P0001\n'),'Disposable PostgreSQL '+category+' SQLSTATE P0001');});
+test('refuses unknown, extended and sensitive errors',()=>{for(const raw of ['credential=secret','Disposable PostgreSQL UNAPPLIED SQLSTATE P0001\nsecret','Disposable PostgreSQL QUERY_REFUSED https://sensitive.example/','x'.repeat(1000)])assert.equal(safeDisposableError(raw),'Disposable SQL client refused');});
