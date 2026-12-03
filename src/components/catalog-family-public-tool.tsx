@@ -1,0 +1,14 @@
+"use client";
+import{useId,useState,type FormEvent}from'react';
+import{catalogFamilyPublicProfiles}from'@/lib/catalog-family-public-profiles';
+import type{FactoryExecutionPacket}from'@/lib/calculator-factory/workflows';
+import{FinalCalculatorRenderer}from'./final-calculator-renderer';
+import{CalculatorAccountActions}from'./calculator-account-actions';
+export function hasCatalogFamilyPublicTool(slug:string){return catalogFamilyPublicProfiles.some(c=>c.slug===slug);}
+export function CatalogFamilyPublicTool({slug}:{slug:string}){
+ const c=catalogFamilyPublicProfiles.find(c=>c.slug===slug)!,id=useId();
+ const[packet,setPacket]=useState<FactoryExecutionPacket|null>(null),[error,setError]=useState('');const clear=()=>{setPacket(null);setError('');};
+ const submit=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();clear();try{const data=new FormData(event.currentTarget),raw=Object.fromEntries(c.fields.map(field=>{const value=String(data.get(field.key)??'');if(!value.trim())throw Error('Missing input');return[field.key,value];}));const checked=c.execute(raw);c.result(checked);setPacket(checked);}catch{setError('Enter complete values within this retained model’s input and numerical bounds. Unsupported units, missing values and invalid domains are refused.');}};
+ const result=packet?c.result(packet):null;
+ return <section className="calculator-ui" aria-label={c.title} style={{minWidth:0,overflowWrap:'anywhere'}}><p id={id}>{c.scope} Displays the native v1 result without extra display rounding. Prefilled examples are supplied scenarios. Independent source applicability, precision and applicable specialist review remain pending.</p><form aria-label={c.title} aria-describedby={id} onSubmit={submit} onChange={clear} noValidate>{c.fields.map(field=><label className="field" key={field.key}>{field.label}{field.unit?' ('+field.unit+')':''}{field.kind==='select'?<select name={field.key} defaultValue={String(field.defaultValue??field.options?.[0]??'')} style={{maxWidth:'100%',minHeight:44}}>{field.options?.map(option=><option key={option} value={option}>{option}</option>)}</select>:<input name={field.key} type="text" inputMode="decimal" required maxLength={128} defaultValue={String(field.defaultValue??'')} style={{minWidth:0,maxWidth:'100%',minHeight:44}}/>}</label>)}<button type="submit" style={{minHeight:44}}>Calculate</button></form>{error&&<p role="alert">{error}</p>}{result&&<FinalCalculatorRenderer result={{...result,primaryResult:{...result.primaryResult,value:typeof result.primaryResult.value==='number'&&Object.is(result.primaryResult.value,-0)?'-0':String(result.primaryResult.value)},warnings:[c.scope,'Draft supplied-input arithmetic; no independent acceptance or system-design approval is established.']}}/>}<CalculatorAccountActions calculatorSlug={slug} calculatorVersion={c.definition.version} input={packet?.snapshot.input??{}} output={packet?.snapshot.output??null}/></section>;
+}
