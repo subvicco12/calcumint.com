@@ -1,3 +1,7 @@
+import {businessMetricPublicContracts} from './business-metric-public-contracts';
+import {calculusPhysicsReplayBindings,verifyCalculusPhysicsSnapshot} from './calculus-physics-snapshot-replay';
+import {specializedContracts,verifySpecializedFactorySnapshot} from './sole-specialized-factory-20261119/cohort';
+import {finalContracts,verifyFinalFactorySnapshot} from './sole-final-factory-20261119/cohort';
 import {linearContracts,verifyLinearSystemsSnapshot} from './sole-linear-systems-20261119/cohort';
 import {algebraContracts,verifyBoundedAlgebraSnapshot} from './sole-bounded-algebra-20261119/cohort';
 import {mathContracts,verifyMathematicalToolsSnapshot} from './sole-mathematical-tools-20261119/cohort';
@@ -28,6 +32,13 @@ import {verifyCidrSnapshot} from './technology-cidr-snapshot-verification';
 export function verifyRegisteredSnapshot(raw:unknown){
  const clean=copyCalculationData({value:raw},{}).input.value;
  const slug=clean&&typeof clean==='object'&&!Array.isArray(clean)?(clean as Record<string,unknown>).calculatorSlug:undefined;
+ const business=businessMetricPublicContracts.find(c=>c.slug===slug);
+ if(business)return {...business.verifyHistorical(clean),engineId:business.engineId,engineVersion:business.version,scope:business.scope};
+ if(calculusPhysicsReplayBindings.some(([,definition])=>definition.slug===slug))return verifyCalculusPhysicsSnapshot(clean);
+ const surface=specializedContracts.find(c=>c.catalogId===252&&c.slug===slug);
+ if(surface)return {...verifySpecializedFactorySnapshot(clean),engineId:surface.engineId,engineVersion:surface.version,scope:surface.scope};
+ const molecular=finalContracts.find(c=>c.catalogId===330&&c.slug===slug);
+ if(molecular)return {...verifyFinalFactorySnapshot(clean),engineId:molecular.engineId,engineVersion:molecular.version,scope:molecular.scope};
  if(linearContracts.some(row=>row.slug===slug))return verifyLinearSystemsSnapshot(clean);
  if(algebraContracts.some(row=>row.slug===slug))return verifyBoundedAlgebraSnapshot(clean);
  if(mathContracts.some(row=>row.slug===slug))return verifyMathematicalToolsSnapshot(clean);
