@@ -16,12 +16,19 @@ def _query(c,role,sql):
  # Preserve the existing fixture's exact psql -X -qAt/ON_ERROR_STOP semantics,
  # including statement boundaries, transaction behavior, notices and output format.
  env={'PATH':os.environ.get('PATH','/usr/bin:/bin'),'HOME':'/nonexistent','PGCONNECT_TIMEOUT':'5','PGOPTIONS':'-c statement_timeout=30000','PGSSLMODE':'disable','PGGSSENCMODE':'disable','PGCLIENTENCODING':'UTF8'}
- result=subprocess.run(['psql','-X','-qAt','-v','ON_ERROR_STOP=1','-v','VERBOSITY=sqlstate','-h','127.0.0.1','-p',str(c['postgres']['port']),'-U',role,'-d','postgres'],input=sql,text=True,capture_output=True,timeout=30,env=env)
+ result=subprocess.run(['psql','-X','-qAt','-v','ON_ERROR_STOP=1','-v','VERBOSITY=verbose','-h','127.0.0.1','-p',str(c['postgres']['port']),'-U',role,'-d','postgres'],input=sql,text=True,capture_output=True,timeout=30,env=env)
  if result.returncode:
   if 'could not connect' in result.stderr or 'connection to server' in result.stderr:raise ValueError('Disposable PostgreSQL connection unavailable')
-  state=re.search(r'ERROR:\s+([0-9A-Z]{5})\b',result.stderr)
-  category=next((label for marker,label in [('UNAPPLIED','UNAPPLIED'),('EXACT_METADATA','EXACT_METADATA'),('division by zero','DIVISION_BY_ZERO')] if marker in result.stderr),'QUERY_REFUSED')
-  raise ValueError('Disposable PostgreSQL '+category+(' SQLSTATE '+state.group(1) if state else ''))
+  # Capture verbose diagnostics internally only; never forward PostgreSQL messages.
+  # Classify the primary ERROR line, not SQL context, hints or echoed input.
+  error=re.search(r'^ERROR:\s+([0-9A-Z]{5}):? ?([^\r\n]*)',result.stderr,re.MULTILINE)
+  state=error.group(1) if error else None
+  message=error.group(2) if error else ''
+  category='QUERY_REFUSED'
+  if state=='P0001' and re.match(r'^UNAPPLIED_ADOPTION1528_(APPLY|REVERSE):',message):category='UNAPPLIED'
+  elif state=='P0001' and message=='EXACT_METADATA_PRECONDITION_MISMATCH':category='EXACT_METADATA'
+  elif state=='22012' and message=='division by zero':category='DIVISION_BY_ZERO'
+  raise ValueError('Disposable PostgreSQL '+category+(' SQLSTATE '+state if state else ''))
  return result.stdout.strip()
 def query(c,role,sql):
  require(role in ('postgres','solo440_executor'),'Unapproved disposable role')

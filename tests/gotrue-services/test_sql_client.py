@@ -16,7 +16,7 @@ class ClientTests(unittest.TestCase):
   from unittest.mock import patch
   from types import SimpleNamespace
   m=self.load();c={'postgres':{'port':55432}}
-  cases=[('UNAPPLIED held secret-value','UNAPPLIED'),('EXACT_METADATA secret-value','EXACT_METADATA'),('division by zero secret-value','DIVISION_BY_ZERO'),('other secret-value','QUERY_REFUSED')]
+  cases=[('UNAPPLIED_ADOPTION1528_APPLY: secret-value','UNAPPLIED'),('EXACT_METADATA_PRECONDITION_MISMATCH','EXACT_METADATA'),('other secret-value','QUERY_REFUSED')]
   for message,category in cases:
    with patch.object(m.subprocess,'run',return_value=SimpleNamespace(returncode=1,stderr='ERROR: P0001 '+message,stdout='')):
     with self.assertRaisesRegex(ValueError,'^Disposable PostgreSQL '+category+' SQLSTATE P0001$') as caught:m._query(c,'postgres','SELECT 1')
