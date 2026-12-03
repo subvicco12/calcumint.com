@@ -45,6 +45,6 @@ export async function startServiceFixture({initializeSchema:schemaInitializer=in
   }catch{res.writeHead(502);res.end();}
  });
  await new Promise(r=>gateway.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+gateway.address().port;
- const jwt=role=>{const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');const h=enc({alg:'HS256',typ:'JWT'}),p=enc({role,iss:'local-only',exp:Math.floor(Date.now()/1000)+3600});return `${h}.${p}.${createHmac('sha256',config.jwtSecret).update(`${h}.${p}`).digest('base64url')}`;};
- return {url,anonKey:jwt('anon'),serviceKey:jwt('service_role'),sql,requests,close:()=>new Promise(r=>gateway.close(r)),provenance:{images,serviceIds:config.serviceIds,runId:config.runId,workflowSha:config.workflowSha,socketFree:true,autoconfirm:true,...schema}};
+ const jwt=(role,sub,expiry=Math.floor(Date.now()/1000)+3600)=>{const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');const h=enc({alg:'HS256',typ:'JWT'}),p=enc({role,iss:'local-only',exp:expiry,...(sub?{sub}:{})});return `${h}.${p}.${createHmac('sha256',config.jwtSecret).update(`${h}.${p}`).digest('base64url')}`;};
+ return {url,qualificationRefusalTokens:userId=>{assert.match(userId,/^[0-9a-f-]{36}$/);return {expired:jwt('authenticated',userId,Math.floor(Date.now()/1000)-60),roleMismatched:jwt('anon',userId)};},anonKey:jwt('anon'),serviceKey:jwt('service_role'),sql,requests,close:()=>new Promise(r=>gateway.close(r)),provenance:{images,serviceIds:config.serviceIds,runId:config.runId,workflowSha:config.workflowSha,socketFree:true,autoconfirm:true,...schema}};
 }
