@@ -1,5 +1,5 @@
 // Assertion harness only, not PostgREST/JWT/RLS acceptance evidence.
-import test from 'node:test';import assert from 'node:assert/strict';import {assertCreationState,checkDeniedCreation,pendingChecks,assertCallerClaims} from './rpc-access-contract.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {assertCreationState,checkDeniedCreation,pendingChecks,assertCallerClaims,selectQualificationToken} from './rpc-access-contract.mjs';
 const item={p_calculator_key:'synthetic-reviewer-created',p_slug:'synthetic-reviewer-created',p_risk_class:'standard',p_metadata:{rulePackRequired:false}};
 function state(actor){return JSON.stringify([[{id:'new',created_by:actor,calculator_key:item.p_calculator_key,slug:item.p_slug,lifecycle:'draft',version:1,risk_class:'standard',metadata:item.p_metadata}],pendingChecks.map(check_type=>({calculator_id:'new',check_type,status:'pending'})),[{calculator_id:'new',actor_id:actor,event_type:'created',to_state:'draft'}]]);}
 for(const actor of ['owner','reviewer'])test(actor+' authorized draft creation checks catalog QA and audit',()=>assertCreationState('[[],[],[]]',state(actor),'new',actor,item));
@@ -9,3 +9,5 @@ test('unexpected success rejected after state observation',async()=>{let n=0;awa
 test('denial with mutation rejected and receipt bounded',async()=>{let n=0;const receipts=[];await assert.rejects(checkDeniedCreation(async()=>({status:403,body:{code:'42501',message:'private-detail'}}),async()=>String(n++),item,{callerClass:'outsider',token:'private-token'},receipts));assert(!JSON.stringify(receipts).includes('private'));assert.equal(receipts[0].unchanged,false);});
 test('infrastructure errors are not authorization evidence',async()=>{await assert.rejects(checkDeniedCreation(async()=>({status:503,body:{code:'P0001',message:'Platform admin permission required'}}),async()=>'same',item,{callerClass:'outsider'},[]));});
 test('role/subject mismatch refuses caller binding',()=>{const token='x.'+Buffer.from(JSON.stringify({role:'anon',sub:'user'})).toString('base64url')+'.x';assert.throws(()=>assertCallerClaims(token,'user','authenticated'));});
+
+test('only omitted caller selects owner; explicit missing caller never falls back',()=>{assert.equal(selectQualificationToken([],'owner-test'),'owner-test');assert.throws(()=>selectQualificationToken([undefined],'owner-test'));assert.throws(()=>selectQualificationToken([''],'owner-test'));assert.equal(selectQualificationToken([null],'owner-test'),null);});

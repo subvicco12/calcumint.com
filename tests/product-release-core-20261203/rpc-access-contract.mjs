@@ -20,3 +20,5 @@ export async function checkDeniedCreation(rpc,rows,item,{callerClass,token},rece
  assert(['P0001','42501','PGRST301','PGRST302','PGRST303'].includes(response.body?.code),callerClass+': unexpected refusal code');
  if(response.body.code==='P0001')assert.equal(response.body.message,'Platform admin permission required',callerClass+': unexpected SQL refusal');
 }
+
+export function selectQualificationToken(tokens,ownerToken){assert(tokens.length<=1);const token=tokens.length?tokens[0]:ownerToken;assert(token===null||(typeof token==='string'&&token.length>0),'Explicit caller token missing');return token;}

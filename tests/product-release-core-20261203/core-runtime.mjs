@@ -1,4 +1,4 @@
-import {assertCallerClaims,assertCreationState,checkDeniedCreation,stateDigest} from './rpc-access-contract.mjs';
+import {assertCallerClaims,assertCreationState,checkDeniedCreation,stateDigest,selectQualificationToken} from './rpc-access-contract.mjs';
 import {qualifyPositivePublication,readQualificationRpcResponse,assertVoidRpcSuccess} from './positive-publication.mjs';
 /** Synthetic disposable fixtures only; no production client or publication. */
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ export async function seedCoreFixture(db){
  return {owner,reviewer,outsider};
 }
 export async function qualifyCoreRuntime(db,{owner,reviewer,outsider},checks){
- const rpc=async(name,args,token=owner.access_token)=>{const r=await fetch(db.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{...(token===null?{}:{Authorization:'Bearer '+token}),apikey:db.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});return readQualificationRpcResponse(r);};
+ const rpc=async(name,args,...tokens)=>{const token=selectQualificationToken(tokens,owner.access_token);const r=await fetch(db.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{...(token===null?{}:{Authorization:'Bearer '+token}),apikey:db.anonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});return readQualificationRpcResponse(r);};
  await db.sql("NOTIFY pgrst, 'reload schema';");
  const item={p_calculator_key:'synthetic-core',p_slug:'synthetic-core',p_title:'Synthetic core test',p_category:'Testing',p_risk_class:'standard',p_metadata:{rulePackRequired:false}};
  const rows=()=>db.sql("SELECT jsonb_build_array((SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM public.calculator_catalog_admin c),(SELECT jsonb_agg(to_jsonb(q) ORDER BY id) FROM public.calculator_qa_checks q),(SELECT jsonb_agg(to_jsonb(e) ORDER BY id) FROM public.calculator_review_events e));");
