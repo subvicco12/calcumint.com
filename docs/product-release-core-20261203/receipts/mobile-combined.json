@@ -1,0 +1,70 @@
+{
+  "scope": "Seven positive local journey observations from partial+focused runs; not a single all-green seven-case campaign or live/account acceptance",
+  "firstRunOverallPassed": false,
+  "firstRunFailure": "Harness expected a unit inside Physics primary strong, which correctly contained value-only0. Physics-only run corrected the assertion to actual renderer contract.",
+  "receipts": [
+    {
+      "id": 430,
+      "slug": "energy-converter",
+      "from": "cal",
+      "to": "j",
+      "display": "4.18",
+      "observed": "4.18 j",
+      "blankRefusal": true
+    },
+    {
+      "id": 431,
+      "slug": "power-converter",
+      "from": "hp_mech",
+      "to": "w",
+      "display": "745.7",
+      "observed": "745.7 w",
+      "blankRefusal": true
+    },
+    {
+      "id": 438,
+      "slug": "force-converter",
+      "from": "lbf",
+      "to": "n",
+      "display": "4.45",
+      "observed": "4.45 n",
+      "blankRefusal": true
+    },
+    {
+      "id": 436,
+      "observed": "236.59 mL",
+      "blankRefusal": true
+    },
+    {
+      "id": 307,
+      "slug": "work-calculator",
+      "genuineZero": "0",
+      "captureRefused": true
+    },
+    {
+      "id": 309,
+      "slug": "kinetic-energy-calculator",
+      "genuineZero": "0",
+      "captureRefused": true
+    },
+    {
+      "id": 496,
+      "observed": "625",
+      "invalidZeroServingsRefused": true
+    }
+  ],
+  "sources": [
+    {
+      "file": "mobile.json.failure.json",
+      "sha256": "5ecc57e9ade577d686800a8b12ae1f02ebd3d741e4eac129a9b7a0d4d481777e"
+    },
+    {
+      "file": "physics-mobile.json",
+      "sha256": "2aa8f70ec83a241a97659b399a590088e89e7134920e640ce33c968582f8ffbe"
+    },
+    {
+      "file": "food-mobile.json",
+      "sha256": "305e10cd1b79b621fd41d8d64013448651e866a91182c95c51e1ffb8aca6c326"
+    }
+  ]
+}
