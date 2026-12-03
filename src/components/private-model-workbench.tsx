@@ -1,5 +1,6 @@
 'use client';
 
+import {FinalCalculatorRenderer} from './final-calculator-renderer';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { z, ZodError } from 'zod';
 import { decimal, subtract, type Rational } from '../calculators/exact-rational';
@@ -104,6 +105,7 @@ const raceFields: Field[] = [
     { key: 'calibrationReference', label: 'Calibration reference' },
 ];
 
+type SnapshotCallback=(input:Record<string,unknown>|null,output:Record<string,unknown>|null)=>void;
 type Profile = {
     id: string;
     version: number;
@@ -113,18 +115,20 @@ type Profile = {
     resultDisclosure?: string;
     fields: Field[];
     group?: { key: string; label: string; min: number; max: number; fields: Field[] };
-    run: (data: FormData, rowCount: number) => Result[];
+    run: (data: FormData, rowCount: number, onSnapshot?:SnapshotCallback) => Result[];
 };
 export const privateModelProfiles: Profile[] = [
     {
         ...cohortLifetimeValue, title: 'Customer Lifetime Value', fields: cohortFields,
         resultDisclosure: 'Mathematically exact under the supplied inputs and model. No display rounding applied.',
         group: { key: 'periods', label: 'Cash-flow period', min: 0, max: 60, fields: periodFields },
-        run(data, count) {
-            const result = cohortLifetimeValue.calculate({
+        run(data, count, onSnapshot) {
+            const input = cohortLifetimeValue.inputSchema.parse({
                 ...readFields(data, cohortFields),
                 periods: Array.from({ length: count }, (_, index) => readFields(data, periodFields, `periods.${index}.`)),
             });
+            const result = cohortLifetimeValue.calculate(input);
+            onSnapshot?.(input,result);
             return [money('Lifetime value per original customer', result.value, result.currency)];
         },
     },
@@ -190,7 +194,7 @@ export const privateModelProfiles: Profile[] = [
     },
 ];
 
-function ModelForm({ profile }: { profile: Profile }) {
+function ModelForm({ profile,onSnapshot,finalPresentation=false }: { profile: Profile;onSnapshot?:SnapshotCallback;finalPresentation?:boolean }) {
     const id = useId();
     const nextRow = useRef(1);
     const [rows, setRows] = useState([0]);
@@ -199,6 +203,7 @@ function ModelForm({ profile }: { profile: Profile }) {
     const [refused, setRefused] = useState(false);
     const group = profile.group;
     function clear() {
+        onSnapshot?.(null,null);
         setResult(null);
         setErrors({});
         setRefused(false);
@@ -226,7 +231,7 @@ function ModelForm({ profile }: { profile: Profile }) {
         event.preventDefault();
         clear();
         try {
-            setResult(profile.run(new FormData(event.currentTarget), rows.length));
+            setResult(profile.run(new FormData(event.currentTarget), rows.length,onSnapshot));
         } catch (error) {
             setRefused(true);
             if (error instanceof ZodError) {
@@ -270,12 +275,12 @@ function ModelForm({ profile }: { profile: Profile }) {
             <button type="submit">Calculate</button>
         </form>
         {refused && <p role="alert">Calculation refused. Correct the marked inputs and calculate again.</p>}
-        <div role="status" aria-atomic="true">
+        <div role={finalPresentation?undefined:"status"} aria-atomic="true">
             {result && <>
                 {profile.resultDisclosure && <p>{profile.resultDisclosure}</p>}
-                <dl className={styles.result}>
+                {finalPresentation?<FinalCalculatorRenderer result={{primaryResult:{id:"value",label:result[0].label,value:result[0].value},methodology:profile.methodology}}/>:<dl className={styles.result}>
                     {result.map(({ label, value }, index) => <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}
-                </dl>
+                </dl>}
             </>}
         </div>
     </>;
@@ -293,4 +298,9 @@ export function PrivateModelWorkbench() {
         </select>
         <ModelForm key={profile.masterId} profile={profile} />
     </section>;
+}
+
+/** Existing exact cohort form only; no activation or new financial assumptions. */
+export function CohortLifetimeValuePublicForm({onSnapshot}:{onSnapshot:SnapshotCallback}){
+ return <ModelForm profile={privateModelProfiles.find(row=>row.masterId===173)!} onSnapshot={onSnapshot} finalPresentation/>;
 }

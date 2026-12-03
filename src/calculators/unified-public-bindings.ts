@@ -1,3 +1,4 @@
+import {cohortLifetimeValue} from './business/private-cohort-economics';
 import {dnaConcentrationCalculator,rnaConcentrationCalculator} from './biology/catalog-batch-8';
 import {bacterialGrowthCalculator} from './biology/catalog-batch-7';
 import {microbiologyDilutionCalculator} from './biology/catalog-batch-6';
@@ -23,5 +24,6 @@ const raceDefinition:CalculatorDefinition<unknown,unknown>={
  examples:[{label:'Supplied exponent scenario',input:{referenceDistanceMetres:5000,targetDistanceMetres:10000,referenceTimeSeconds:1500,exponent:2,calibrationReference:'User-supplied scenario'},expected:{targetTimeSeconds:6000,exponent:2,calibrationReference:'User-supplied scenario'}}],
 };
 const measuredBiology=[{masterId:413,engine:cellDilutionCalculator},{masterId:414,engine:cellConcentrationCalculator},{masterId:415,engine:dnaConcentrationCalculator},{masterId:416,engine:rnaConcentrationCalculator},{masterId:419,engine:bacterialGrowthCalculator},{masterId:420,engine:microbiologyDilutionCalculator}].map(({masterId,engine})=>({masterId,slug:engine.slug,category:engine.category,historicalSlug:engine.slug,definition:engine as CalculatorDefinition<unknown,unknown>}));
-export const unifiedPublicBindings=[...commerce,...measuredBiology,{masterId:522,slug:raceDefinition.slug,category:'everyday',historicalSlug:race.id,definition:raceDefinition}];
+const cohortDefinition:CalculatorDefinition<unknown,unknown>={id:cohortLifetimeValue.id,slug:'customer-lifetime-value-calculator',title:'Customer Lifetime Value Calculator',category:'finance-investment',version:1,riskClass:'financial',reviewStatus:'draft',inputSchema:cohortLifetimeValue.inputSchema,calculate:raw=>cohortLifetimeValue.calculate(raw),formulas:[{id:'supplied-cohort',expression:'−acquisition + Σ[pₜ(revenueₜ−costₜ)−unconditionalₜ]/(1+d)^t',description:cohortLifetimeValue.methodology}],sources:[{label:'Retained supplied-cohort model v1',note:'ba82e602 private-cohort-economics.ts; exact arithmetic, not a forecast or financial approval.'}],examples:[]};
+export const unifiedPublicBindings=[{masterId:173,slug:cohortDefinition.slug,category:cohortDefinition.category,historicalSlug:cohortDefinition.id,definition:cohortDefinition},...commerce,...measuredBiology,{masterId:522,slug:raceDefinition.slug,category:'everyday',historicalSlug:race.id,definition:raceDefinition}];
 export const unifiedPublicDefinitions=unifiedPublicBindings.filter(row=>![413,414,415,416,419,420].includes(row.masterId)).map(row=>row.definition);

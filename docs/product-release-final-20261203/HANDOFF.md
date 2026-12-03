@@ -1,0 +1,17 @@
+# Final binding and continued product delivery
+
+## Product functionality
+
+173 Customer Lifetime Value now has a canonical draft registry/content/dispatcher identity, the original recovered variable-period form, shared Final result presentation, account snapshot capture and exact v1 historical replay. The original supplied-cohort rational engine is unchanged. Existing form validation/row add/remove remains; every edit clears account capture. Two-period example returns4.8 and a repeating example returns2/3 without rounding. No churn inference, terminal value, forecasts or new financial methodology. Original204private UI caps/confirmations remain unchanged;204public binding is not adopted. See one narrow model-selection proposal.
+
+430/431/438 now explicitly label thermochemical cal/kcal, mechanical hp, conventional lbf. Headline uses shortest round-trip stored binary64 string, including small nonzero values and decimal-rounding boundaries. This is presentation only: immutable engines/native numeric outputs/export/replay precision unchanged. Existing result-trust capture boundary was already correct and is reused: zero or finite normal binary64 input/output, nonzero→zero/subnormal/overflow refusal. Reference4.184,4184,745.6998715822702,4.4482216152605 retained; unsupported hp variants refuse. Visible magnitude policy added. Work must independently assess this engineering precision policy and explicitly adopt eligible methodology evidence through authenticated QA under§11; no approval is inferred.
+
+Focused converter/refusal/boundary checks and local real mobile input/result/refusal checks pass. CLV account capture is mocked in component proof; native mobile flow has no authenticated backend. Fresh genuine authenticated history/entitlement/export acceptance, full accessibility/QA and mandatory exact-head CI remain pending. All34prior recent interfaces preserved;173 adds one draft interface (35recent local UI total), not certification/acceptance credit. Ledger274, release-ready0, live delta0.
+
+## Frozen qualification lane
+
+Work source review PASS7381402384 was consumed. Final unregistered binding uses exact reviewed378fee5219fc95de03a85fbc472e1cded4d132f6 / treebc5f07952c3d2d4729185f3049a78a4b31b8d668, independent of later product edits. Workflow bytes differ from preserveddf404a0e only in source/tree pins. Existing pinned services, audited positive lifecycle, source identity, expected state, actor/event, manifest209→210 and original209retention, role/stale/replay refusal, audit rollback, postimage/reverse/reapply all retained. Preserveddf404a0e not recreated or dispatched.
+
+See docs/final-qualification-binding-20261203 for exact execution identity, workflow blob/SHA, proposed one-file registration delta, dispatch input/command, verified bundle/checksums and full owner wording. One registration/attempt,15runner-minutes, zero retries, US$0incremental subject to verified existing allowance. No new mechanism, environment/credential settings or infrastructure. Final binding must return to Work for independent admission BEFORE owner authorization. Actual PostgreSQL qualification remains unexecuted; mock receipts are not runtime evidence. Actual209production tuple/history/audit restore and all later release operations remain separate.
+
+No workflow registration/dispatch, production SQL, source admission, merge, deployment, certification, publication, credential change or new expenditure occurred. Exceptions423/432/440 remain separate. RELEASE HOLD ACTIVE.
