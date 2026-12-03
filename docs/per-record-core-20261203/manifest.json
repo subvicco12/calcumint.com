@@ -1,0 +1,71 @@
+{
+  "kind": "HELD_MINIMUM_FOUR_RPC_SOURCE_CANDIDATE_NOT_AUTHORIZATION",
+  "historicalAndCurrentPreimageSHA256": "56b55a34c29d2c0dc60863da60df510d5a70d962edbc6582591ba025a756c3f1",
+  "workCaptureObservedAt": "2026-12-03 03:29:48.294117+00",
+  "productionContextMatchConfirmed": true,
+  "applySHA256": "8a2807e1fb75a7072c3b239ba808414676a35863215bf303faaa8ef5a465da86",
+  "reverseSHA256": "a270c552412b1229a095212b95ee6da75c6c85fb6e39efb072c84123f7b2fd74",
+  "derivedSubsetPostimageSHA256": "f4949133f4b71b4d2f3ee021df1b98ee4ca36caa4433c1a25f479ca3822ca098",
+  "retainedFullCorePostimageSHA256": "4a56b22ab359c2990cb70a58b024b6a67009c9177c7b3dc2b8c7701d90c72951",
+  "postimageDerivation": "Only inventory function removed; original PG jsonb encoding independently matched. Existing frozen packages and original preimage assertion unchanged.",
+  "ordinaryRpcCount": 4,
+  "helperAndTriggerFunctions": 7,
+  "retainedSourceBindings": [
+    {
+      "path": "supabase/migrations/032_atomic_reviewer_qa_audit.sql",
+      "sha256": "b548046cb0a3aa91dd2838a824a5a1155b7b4c317d65cc644b6c9673a26418f1"
+    },
+    {
+      "path": "supabase/migrations/033_atomic_reviewer_assignment_audit.sql",
+      "sha256": "74ce0f947c3922c4c7992880abd108a2900a6ce14933bd45c3a5762617f2fcd8"
+    },
+    {
+      "path": "supabase/migrations/034_atomic_lifecycle_transition_audit.sql",
+      "sha256": "745efcbcb731821dd82727e91a6fe46093413890122818eb0560fd05a3414c90"
+    },
+    {
+      "path": "supabase/migrations/035_atomic_catalog_creation.sql",
+      "sha256": "426de9383b1ca63f504adbdb9e515c239c8d2c4bd37f518a6b900667d2f30b47"
+    },
+    {
+      "path": "tests/hosted-schema-remediation/publication/review-only-correction.sql",
+      "sha256": "5caec753de00a9550c215bfd5d4c8db96124dce19dcffbedfd4edf8a28fe6fb6"
+    },
+    {
+      "path": "tests/hosted-remediation-closure/publication/review-only-deferred-gate.sql",
+      "sha256": "e84da335aba10aaac784197711915bb2858de9b5e717734053b757cfc517530c"
+    },
+    {
+      "path": "tests/p0-publication-business/publication/review-only-successor.sql",
+      "sha256": "7163e4949dd1bbfb7679621309e6a20eaad99f2b81b99184727868711ee1bcc0"
+    },
+    {
+      "path": "docs/adoption1528/package/new-trigger-privileges.sql",
+      "sha256": "19979dc8bed722b9b8ed05994201c554c5c17882f8f666bce4d3e74b667620c4"
+    }
+  ],
+  "excludedInventorySource": {
+    "path": "docs/sprint20-publication/guarded/prepare-catalog-inventory-drafts.sql",
+    "sha256": "1bf012895fe18526908edfb620c130fb25b51de69da41e3e033a873d3aa95a63"
+  },
+  "excludedAtomicBatchSource": "docs/publication540-shared/database/guarded-successor.sql",
+  "expectedNewFunctionSignatures": [
+    "public.record_calculator_qa_decision(uuid,text,text,text)",
+    "public.is_active_review_capable_admin(uuid)",
+    "public.assign_calculator_reviewer(uuid,uuid)",
+    "public.transition_calculator_with_audit(uuid,text,text)",
+    "public.create_catalog_calculator_with_audit(text,text,text,text,text,jsonb)",
+    "public.enforce_calculator_publish_gate_final_row()",
+    "public.p0_publication_insert_guard()",
+    "public.p0_publication_qa_old_parent()",
+    "public.p0_publication_reviewer_delete()",
+    "public.p0_publication_reviewer_lock()",
+    "public.p0_publication_qa_parent_lock()"
+  ],
+  "independentPostimageObservation": false,
+  "reverseQualified": false,
+  "activationAuthorized": false,
+  "formalAcceptance": false,
+  "recoveryWarning": "Technical reversibility restores known-defective predecessors; workflows must remain held pending separately authorized recovery.",
+  "requiredNextProof": "Authorized disposable subset apply/exact postimage/refusal/reverse and 209 synthetic row preservation. Reuse unchanged four-RPC and security tests; do not run inventory or batch tests against this subset. Independent Work review and separate exact execution authorization remain required."
+}

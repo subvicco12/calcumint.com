@@ -1,3 +1,5 @@
+import {mechanicsContract,verifyMechanicsSnapshot} from "./worker1-mechanics-20261118/cohort";
+import {physicsQuantityContracts,verifyPhysicsQuantitySnapshot} from "./worker1-waves-circuits-20261118/cohort";
 import {statisticsContracts,verifyStatisticsSnapshot} from './statistics-integration-20261117/cohort';
 import {constructionContracts,verifyConstructionSnapshot} from './worker1-construction-20261116/cohort';
 import {nextEngineeringContracts,verifyNextEngineeringSnapshot} from './calculator-factory/completion/next-engineering';
@@ -16,6 +18,8 @@ import {verifyCidrSnapshot} from './technology-cidr-snapshot-verification';
 export function verifyRegisteredSnapshot(raw:unknown){
  const clean=copyCalculationData({value:raw},{}).input.value;
  const slug=clean&&typeof clean==='object'&&!Array.isArray(clean)?(clean as Record<string,unknown>).calculatorSlug:undefined;
+ if([307,309,311].some(id=>slug===mechanicsContract(id).slug))return verifyMechanicsSnapshot(clean);
+ if(physicsQuantityContracts.some(row=>row.catalogId>=312&&row.catalogId<=315&&row.slug===slug))return verifyPhysicsQuantitySnapshot(clean);
  if(constructionContracts.some(row=>row.slug===slug))return verifyConstructionSnapshot(clean);
  if(nextEngineeringContracts.some(row=>row.slug===slug))return verifyNextEngineeringSnapshot(clean);
  if(statisticsContracts.some(row=>row.slug===slug))return verifyStatisticsSnapshot(clean as Parameters<typeof verifyStatisticsSnapshot>[0]);
