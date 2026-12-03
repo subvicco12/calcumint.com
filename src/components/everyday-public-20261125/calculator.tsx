@@ -1,5 +1,6 @@
 'use client';
 
+import {CalculatorAccountActions} from '@/components/calculator-account-actions';
 import {useId,useMemo,useRef,useState,type FormEvent} from 'react';
 import {FinalResultPresentation} from '@/components/final-result-presentation';
 import {requiredCalculatorNumber} from '@/lib/registered-input-successor';
@@ -83,5 +84,6 @@ function EverydayInputForm({contract}:{contract:NonNullable<ReturnType<typeof ge
   </form>
   {error&&<p id={id+'-error'} role="alert">{error.message}</p>}
   {result&&<FinalResultPresentation result={{...result,warnings:['Displayed values may be rounded.']}}/>}
+  <CalculatorAccountActions calculatorSlug={contract.slug} calculatorVersion={contract.version} input={packet?.snapshot.input??{}} output={packet?.snapshot.output??null}/>
  </section>;
 }
