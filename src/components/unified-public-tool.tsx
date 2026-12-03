@@ -13,7 +13,7 @@ export function UnifiedPublicTool({slug}:{slug:string}){
  const [captured,setCaptured]=useState<ReturnType<typeof copyCalculationData>|null>(null);
  if(!binding)return null;
  const capture=(input:Record<string,unknown>|null,output:Record<string,unknown>|null)=>setCaptured(input&&output?copyCalculationData(input,output):null);
- return <><div onChange={()=>setCaptured(null)}>{(binding.masterId===413||binding.masterId===414)?<MeasuredBiologyTool catalogId={binding.masterId} onSnapshot={capture}/>:binding.masterId===522?<PublicRaceTimeTool onSnapshot={capture}/>:<CommercePublicCalculator catalogId={binding.masterId as 181|201} parseDecimal={requiredCalculatorNumber} calculate={raw=>{
+ return <><div onChange={()=>setCaptured(null)}>{([413,414,415,416,419,420].includes(binding.masterId))?<MeasuredBiologyTool catalogId={binding.masterId as 413|414|415|416|419|420} onSnapshot={capture}/>:binding.masterId===522?<PublicRaceTimeTool onSnapshot={capture}/>:<CommercePublicCalculator catalogId={binding.masterId as 181|201} parseDecimal={requiredCalculatorNumber} calculate={raw=>{
  setCaptured(null);const input=binding.definition.inputSchema.parse(raw) as Record<string,unknown>;
  const output=binding.definition.calculate(input,{}) as Record<string,unknown>;capture(input,output);return output;
  }}/>}</div><CalculatorAccountActions calculatorSlug={binding.slug} calculatorVersion={1} input={captured?.input??{}} output={captured?.output??null}/></>;

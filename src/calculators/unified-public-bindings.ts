@@ -1,3 +1,6 @@
+import {dnaConcentrationCalculator,rnaConcentrationCalculator} from './biology/catalog-batch-8';
+import {bacterialGrowthCalculator} from './biology/catalog-batch-7';
+import {microbiologyDilutionCalculator} from './biology/catalog-batch-6';
 import {cellDilutionCalculator} from './biology/catalog-batch-10';
 import {cellConcentrationCalculator} from './biology/catalog-batch-9';
 /** Draft public identities for retained engines; no certification or publication authority. */
@@ -19,6 +22,6 @@ const raceDefinition:CalculatorDefinition<unknown,unknown>={
  sources:[{label:'Retained owner-adopted supplied-exponent scenario',note:'private-supplied-forecast-models v1; supplied reference is not independent calibration or accuracy approval.'}],
  examples:[{label:'Supplied exponent scenario',input:{referenceDistanceMetres:5000,targetDistanceMetres:10000,referenceTimeSeconds:1500,exponent:2,calibrationReference:'User-supplied scenario'},expected:{targetTimeSeconds:6000,exponent:2,calibrationReference:'User-supplied scenario'}}],
 };
-const measuredBiology=[{masterId:413,engine:cellDilutionCalculator},{masterId:414,engine:cellConcentrationCalculator}].map(({masterId,engine})=>({masterId,slug:engine.slug,category:engine.category,historicalSlug:engine.slug,definition:engine as CalculatorDefinition<unknown,unknown>}));
+const measuredBiology=[{masterId:413,engine:cellDilutionCalculator},{masterId:414,engine:cellConcentrationCalculator},{masterId:415,engine:dnaConcentrationCalculator},{masterId:416,engine:rnaConcentrationCalculator},{masterId:419,engine:bacterialGrowthCalculator},{masterId:420,engine:microbiologyDilutionCalculator}].map(({masterId,engine})=>({masterId,slug:engine.slug,category:engine.category,historicalSlug:engine.slug,definition:engine as CalculatorDefinition<unknown,unknown>}));
 export const unifiedPublicBindings=[...commerce,...measuredBiology,{masterId:522,slug:raceDefinition.slug,category:'everyday',historicalSlug:race.id,definition:raceDefinition}];
-export const unifiedPublicDefinitions=unifiedPublicBindings.filter(row=>row.masterId!==413&&row.masterId!==414).map(row=>row.definition);
+export const unifiedPublicDefinitions=unifiedPublicBindings.filter(row=>![413,414,415,416,419,420].includes(row.masterId)).map(row=>row.definition);

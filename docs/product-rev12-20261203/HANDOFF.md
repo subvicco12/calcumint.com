@@ -1,0 +1,21 @@
+# Revision12 — retained recovery and integrated Biology
+
+Designated W3 successor resumes from74e06457 / tree6a952631. Historical prior execution session remains suspended; this is successor work under Blueprint v1.1 / Revision12. Final custody archive independently read/checksum verified; no source reset or cache cleanup.
+
+## Actual functionality advanced
+
+415 DNA Concentration: A2600.2, dilution10 →100ng/µL using existing dsDNA50factor.416 RNA →80ng/µL using existing40factor.419 constant-generation ideal binary fission:4initial cells,90min,30min generation →32cells/3generations.420 colony50, dilution0.0001, plated0.1mL →5000000CFU/mL. Four complete draft dispatcher/interface joins reuse existing registered engines/content and shared renderer/account actions. Replay/tamper/version dispatch reuses the narrow explicit binding list. Invalid edits clear account snapshot. Biology415/416/419/420 original v1 source files and rounding unchanged. No new protocol, viability, purity, clinical thresholds or colony count range introduced. UI scopes explicitly state pathlength/model limitations.
+
+Application-only boundary repair: copy/validate finite snapshot before setting visible result. Extreme plate-count values can produce non-finite historical v1 outputs; new UI refuses capture/display without rewriting the engine or old results. Zero A260 remains genuine zero. Local mobile360px result/blank refusal/labels/no-overflow and7focused integration/refusal cases pass. No fresh genuine authenticated account/entitlement journey, full accessibility review, competent QA, live verification or hosted CI claimed. Applicable backend and security gates remain pending. All30previous recent interfaces preserved;34recent local integrated interfaces is a UI metric, not bounded acceptance. Ledger274, newcertified/release-ready/published0.
+
+## Recovered173 and204, no duplicate engines
+
+Exactba82e602 source private-cohort-economics.ts blobd532d6ec recovered with original tests and private-model-workbench UI/CSS/tests byte-identically; exact-rational dependency matches.173 calculates supplied per-original-customer end-of-period expected contributions, discounts each matching period, subtracts acquisition once at time0, no inferred churn or terminal value, preserves repeating exact fractions. Reference source test computes35/1.25−5/1.25²−20=4.8.204 holds sales/cohort cost basis fixed and compares before/after expected contribution; reference2600→2200 impact−400. These reference results are retained source tests, not a new execution claim. Original private UI additionally confirms incremental/nonduplicate handling and fees, caps refund to refundable price, eligible inventory cost to original sale cost, recovery to eligible inventory cost. Those guards are preserved.
+
+204 also has a separate retained remaining-authority supplied-cohort operational-return profile. Do not silently rebind, merge or rename either immutable v1. Canonical public binding/version disposition and competent accounting/scope review remain needed.173 is recovered, not irrecoverable; existing private UI is available for the next adapter, not newly published or counted as a new public interface. No replacement implementation created. Public account/history adapters for these two recovered models remain next work; their existing private component was restored, not activated on a route.
+
+## Frozen publication lane
+
+Final unregistered v2 packageec617d7e / workflowblobbdbd2dc7 / executiondf404a0e preserved unchanged. Held four-RPC SQL and qualification drivers untouched. Await Work independent review and any concrete findings; do not create another package. No registration, new execution ref, dispatch, SQL, source admission, activation, deployment, certification or publication authorized. First430/431/438 still requires competent scope/precision/QA, applicable authenticated acceptance, exact-head source/CI and operational recovery/release authorizations;423separate.
+
+Next: reuse recovered173privateUI for canonical draft account/replay adapter, reconcile204distinct retained profiles; then close demonstrated remaining nearest-completion gaps without a portfolio-wide audit or invented methodology. No additional infrastructure or expenditure.
