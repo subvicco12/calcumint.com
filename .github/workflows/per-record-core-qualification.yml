@@ -15,7 +15,7 @@ jobs:
   per-record-core:
     if: >-
       github.repository == 'subvicco12/calcumint.com' &&
-      github.ref == 'refs/heads/engineering/per-record-core-qualification-20261203' &&
+      github.ref == 'refs/heads/engineering/per-record-framing-execution-20261203' &&
       github.actor == 'subvicco12' && github.run_attempt == 1 &&
       github.sha == inputs.authorized_execution_sha
     runs-on: ubuntu-24.04
@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
-          ref: 378fee5219fc95de03a85fbc472e1cded4d132f6
+          ref: 0ef1c32a8fce4a03564a00c4f79b3845d114c1ec
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -72,8 +72,8 @@ jobs:
           [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
           [[ "$AUTHORIZED_EXECUTION_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$GITHUB_SHA" == "$AUTHORIZED_EXECUTION_SHA" && "$GITHUB_WORKFLOW_SHA" == "$AUTHORIZED_EXECUTION_SHA" ]]
-          [[ "$(git rev-parse HEAD)" == 378fee5219fc95de03a85fbc472e1cded4d132f6 ]]
-          [[ "$(git rev-parse HEAD^{tree})" == bc5f07952c3d2d4729185f3049a78a4b31b8d668 ]]
+          [[ "$(git rev-parse HEAD)" == 0ef1c32a8fce4a03564a00c4f79b3845d114c1ec ]]
+          [[ "$(git rev-parse HEAD^{tree})" == eba9651e42249028d8e25a9381184afb67257031 ]]
           [[ -z "$(git status --porcelain --untracked-files=no)" ]]
           command -v python3
           command -v psql
@@ -98,7 +98,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          env -i PATH="$PATH" HOME="$RUNNER_TEMP" GITHUB_ACTIONS=true GITHUB_RUN_ATTEMPT=1 GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_WORKFLOW_SHA="$GITHUB_WORKFLOW_SHA" CALCUMINT_REQUIRE_SOCKET_FREE=true CALCUMINT_SUBSET_EXPECTED_SOURCE=378fee5219fc95de03a85fbc472e1cded4d132f6 CALCUMINT_SERVICE_CONFIG="$RUNNER_TEMP/per-record-services.json" timeout --signal=TERM --kill-after=15s 600s node tests/product-release-core-20261203/subset.postgres.mjs "$RUNNER_TEMP/per-record-receipt.json"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" GITHUB_ACTIONS=true GITHUB_RUN_ATTEMPT=1 GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_WORKFLOW_SHA="$GITHUB_WORKFLOW_SHA" CALCUMINT_REQUIRE_SOCKET_FREE=true CALCUMINT_SUBSET_EXPECTED_SOURCE=0ef1c32a8fce4a03564a00c4f79b3845d114c1ec CALCUMINT_SERVICE_CONFIG="$RUNNER_TEMP/per-record-services.json" timeout --signal=TERM --kill-after=15s 600s node tests/product-release-core-20261203/subset.postgres.mjs "$RUNNER_TEMP/per-record-receipt.json"
       - name: Remove private synthetic config
         if: always()
         shell: bash
