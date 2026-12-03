@@ -1,3 +1,4 @@
+import {referenceRatioPublicContracts} from './reference-ratio-public-contracts';
 import {businessMetricPublicContracts} from './business-metric-public-contracts';
 import {calculusPhysicsReplayBindings,verifyCalculusPhysicsSnapshot} from './calculus-physics-snapshot-replay';
 import {specializedContracts,verifySpecializedFactorySnapshot} from './sole-specialized-factory-20261119/cohort';
@@ -32,6 +33,8 @@ import {verifyCidrSnapshot} from './technology-cidr-snapshot-verification';
 export function verifyRegisteredSnapshot(raw:unknown){
  const clean=copyCalculationData({value:raw},{}).input.value;
  const slug=clean&&typeof clean==='object'&&!Array.isArray(clean)?(clean as Record<string,unknown>).calculatorSlug:undefined;
+ const referenceRatio=referenceRatioPublicContracts.find(c=>c.slug===slug);
+ if(referenceRatio)return {...referenceRatio.verifyHistorical(clean),engineId:referenceRatio.engineId,engineVersion:referenceRatio.version,scope:referenceRatio.scope};
  const business=businessMetricPublicContracts.find(c=>c.slug===slug);
  if(business)return {...business.verifyHistorical(clean),engineId:business.engineId,engineVersion:business.version,scope:business.scope};
  if(calculusPhysicsReplayBindings.some(([,definition])=>definition.slug===slug))return verifyCalculusPhysicsSnapshot(clean);
