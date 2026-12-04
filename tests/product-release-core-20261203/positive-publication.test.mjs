@@ -15,9 +15,9 @@ async function scenario(t,fault){
  }};
  const rpc=async(name,args,token='synthetic-owner')=>{
   if(name==='record_calculator_qa_decision')return{status:200};
-  if(token!=='synthetic-owner')return{status:403};
-  if(args.p_expected_lifecycle!==lifecycle)return{status:fault==='stale-accepted'?200:400};
-  if(auditFailure){if(fault==='rollback-broken')lifecycle='published';return{status:400,body:{message:'Synthetic publication audit failure'}};}
+  if(token!=='synthetic-owner')return token==='synthetic-anon'?{status:401,body:{code:'42501'}}:{status:400,body:{code:'P0001',message:token==='synthetic-reviewer'?'Reviewer cannot publish calculators':'Platform admin required'}};
+  if(args.p_expected_lifecycle!==lifecycle)return{status:fault==='stale-accepted'?200:400,body:{code:'P0001',message:'Calculator lifecycle changed concurrently or was not found'}};
+  if(auditFailure){if(fault==='rollback-broken')lifecycle='published';return{status:400,body:{code:'P0001',message:'Synthetic publication audit failure'}};}
   lifecycle=args.p_target_lifecycle;if(lifecycle==='published')events=[{actor_id:fault==='wrong-actor'?'another-actor':uid,event_type:'lifecycle-transition',from_state:'certified',to_state:'published'}];return{status:200};
  };
  return qualifyPositivePublication(db,{owner:{user:{id:uid},access_token:'synthetic-owner'},reviewer:{access_token:'synthetic-reviewer'},outsider:{access_token:'synthetic-outsider'}},'synthetic-id',rpc,async()=>JSON.stringify({lifecycle,events}),async()=>'209 original tuples','209 original tuples',[]);

@@ -1,4 +1,4 @@
-import {assertCallerClaims,assertCreationState,checkDeniedCreation,stateDigest,selectQualificationToken} from './rpc-access-contract.mjs';
+import {assertCallerClaims,assertCreationState,checkDeniedCreation,checkDeniedOperation,stateDigest,selectQualificationToken,assertCallerRefusal} from './rpc-access-contract.mjs';
 import {qualifyPositivePublication,readQualificationRpcResponse,assertVoidRpcSuccess} from './positive-publication.mjs';
 /** Synthetic disposable fixtures only; no production client or publication. */
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ export async function qualifyCoreRuntime(db,{owner,reviewer,outsider},checks){
   const pre=await rows(),r=await rpc('create_catalog_calculator_with_audit',item,outsider.access_token),post=await rows();
   receipts.push({callerClass:'outsider-cache-readiness',status:r.status,unchanged:post===pre,beforeSHA256:stateDigest(pre),afterSHA256:stateDigest(post)});
   assert.equal(post,pre,'Outsider cache readiness mutated rows; HTTP '+r.status);
-  if(r.status!==404){assert(r.status>=400,'Outsider cache readiness HTTP '+r.status);break;}
+  if(r.status!==404){assertCallerRefusal('create_catalog_calculator_with_audit','outsider-cache-readiness',r);break;}assert(r.body?.code==='PGRST202','Unexpected RPC cache readiness response');
   assert(i<99,'RPC cache readiness');await new Promise(r=>setTimeout(r,50));
  }
 
@@ -46,11 +46,15 @@ export async function qualifyCoreRuntime(db,{owner,reviewer,outsider},checks){
  assertCreationState(ownerBefore,ownerAfter,id,owner.user.id,item);receipts.at(-1).catalogQaAuditVerified=true;
  const operations=[['create_catalog_calculator_with_audit',{...item,p_calculator_key:'audit-failure',p_slug:'audit-failure'}],['assign_calculator_reviewer',{p_calculator_id:id,p_reviewer_id:reviewer.user.id}],['record_calculator_qa_decision',{p_calculator_id:id,p_check_type:'engine-tests',p_status:'passed',p_details:'Synthetic only'}],['transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'draft',p_target_lifecycle:'review'}]];
  await db.sql("CREATE FUNCTION public.core_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Synthetic core audit failure'; END $$;CREATE TRIGGER core_audit_failure BEFORE INSERT ON public.calculator_review_events FOR EACH ROW EXECUTE FUNCTION public.core_audit_failure();");
- for(const[name,args]of operations){const pre=await rows();const r=await rpc(name,args);assert(r.status>=400);assert.equal(r.body.message,'Synthetic core audit failure');assert.equal(await rows(),pre);}
+ for(const[name,args]of operations)await checkDeniedOperation(rpc,rows,name,args,{callerClass:'audit-owner',token:owner.access_token},receipts);
  await db.sql('DROP TRIGGER core_audit_failure ON public.calculator_review_events;DROP FUNCTION public.core_audit_failure();');
  for(const[name,args]of operations.slice(1)){const r=await rpc(name,args);assertVoidRpcSuccess(r,name+' failed');}
- const pre=await rows();assert((await rpc('transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'draft',p_target_lifecycle:'review'})).status>=400);assert.equal(await rows(),pre);
- for(const token of [outsider.access_token,db.anonKey]){assert((await rpc('assign_calculator_reviewer',{p_calculator_id:id,p_reviewer_id:reviewer.user.id},token)).status>=400);assert((await rpc('record_calculator_qa_decision',{p_calculator_id:id,p_check_type:'engine-tests',p_status:'passed',p_details:'Synthetic only'},token)).status>=400);assert((await rpc('transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'review',p_target_lifecycle:'certified'},token)).status>=400);}
+ const pre=await rows();await checkDeniedOperation(rpc,rows,'transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'draft',p_target_lifecycle:'review'},{callerClass:'stale-owner',token:owner.access_token},receipts);assert.equal(await rows(),pre);
+ for(const caller of [{callerClass:'outsider',token:outsider.access_token},{callerClass:'anonymous',token:db.anonKey}])for(const[name,args]of [
+  ['assign_calculator_reviewer',{p_calculator_id:id,p_reviewer_id:reviewer.user.id}],
+  ['record_calculator_qa_decision',{p_calculator_id:id,p_check_type:'engine-tests',p_status:'passed',p_details:'Synthetic only'}],
+  ['transition_calculator_with_audit',{p_calculator_id:id,p_expected_lifecycle:'review',p_target_lifecycle:'certified'}],
+ ])await checkDeniedOperation(rpc,rows,name,args,caller,receipts);
  assert.equal(await rows(),pre);assert.equal(await sentinels(),before);
  const publication=await qualifyPositivePublication(db,{owner,reviewer,outsider},id,rpc,rows,sentinels,before,checks);
  checks.push('Genuine JWT four ordinary RPC journeys, anon/outsider denial, stale transition refusal and four injected audit failures roll back rows;209 synthetic published tuples preserved');

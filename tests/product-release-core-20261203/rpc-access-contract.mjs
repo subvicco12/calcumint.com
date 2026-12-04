@@ -12,13 +12,40 @@ export function assertCreationState(before,after,id,actor,item){
  const qa=next[1].filter(row=>row.calculator_id===id);assert.deepEqual(qa.map(row=>row.check_type).sort(),[...pendingChecks].sort());assert(qa.every(row=>row.status==='pending'));
  const events=next[2].filter(row=>row.calculator_id===id);assert.equal(events.length,1);assert.equal(events[0].actor_id,actor);assert.equal(events[0].event_type,'created');assert.equal(events[0].to_state,'draft');
 }
-export async function checkDeniedCreation(rpc,rows,item,{callerClass,token},receipts){
- const before=await rows();const response=await rpc('create_catalog_calculator_with_audit',item,token);const after=await rows();
- const unchanged=after===before;receipts.push({callerClass,status:response.status,unchanged,beforeSHA256:stateDigest(before),afterSHA256:stateDigest(after)});
- assert(unchanged,callerClass+': unauthorized catalog/QA/audit mutation; HTTP '+response.status);
- assert([400,401,403].includes(response.status),callerClass+': expected authorization refusal; HTTP '+response.status);
- assert(['P0001','42501','PGRST301','PGRST302','PGRST303'].includes(response.body?.code),callerClass+': unexpected refusal code');
- if(response.body.code==='P0001')assert(response.body.message==='Platform admin permission required',callerClass+': unexpected SQL refusal');
+const permissionMessages=Object.freeze({create_catalog_calculator_with_audit:'Platform admin permission required',assign_calculator_reviewer:'Admin permission required',record_calculator_qa_decision:'Reviewer permission required',transition_calculator_with_audit:'Platform admin required'});
+function refusalProfile(operation,callerClass){
+ assert(Object.hasOwn(permissionMessages,operation),'Unknown qualification operation');
+ if(callerClass==='outsider'||callerClass==='outsider-cache-readiness')return {statuses:[400],codes:['P0001'],message:permissionMessages[operation]};
+ if(['anonymous','role-mismatched'].includes(callerClass))return {statuses:[401,403],codes:['42501']};
+ if(callerClass==='missing')return {statuses:[401],codes:['42501']};
+ if(callerClass==='expired')return {statuses:[401],codes:['PGRST301','PGRST303'],message:'JWT expired'};
+ if(callerClass==='malformed')return {statuses:[401],codes:['PGRST301'],notMessage:'JWT expired'};
+ if(callerClass==='audit-owner')return {statuses:[400],codes:['P0001'],message:'Synthetic core audit failure'};
+ assert.equal(operation,'transition_calculator_with_audit','Caller refusal is not applicable to this operation');
+ if(callerClass==='reviewer')return {statuses:[400],codes:['P0001'],message:'Reviewer cannot publish calculators'};
+ if(callerClass==='stale-owner')return {statuses:[400],codes:['P0001'],message:'Calculator lifecycle changed concurrently or was not found'};
+ if(callerClass==='publication-audit-owner')return {statuses:[400],codes:['P0001'],message:'Synthetic publication audit failure'};
+ assert.fail('Unknown qualification caller class');
 }
+export async function checkDeniedOperation(rpc,rows,operation,args,{callerClass,token},receipts){
+ refusalProfile(operation,callerClass);const before=await rows();let response,transportFailed=false;
+ try{response=await rpc(operation,args,token);}catch{transportFailed=true;}
+ // Observe row invariance even on unexpected success or ambiguous transport failure.
+ const after=await rows(),unchanged=after===before,status=response?.status??null;
+ receipts.push({operation,callerClass,status,unchanged,transportFailed,beforeSHA256:stateDigest(before),afterSHA256:stateDigest(after)});
+ assert(unchanged,callerClass+': unauthorized catalog/QA/audit mutation; HTTP '+status);
+ assert(!transportFailed,callerClass+': transport failure is not refusal evidence');
+ assertCallerRefusal(operation,callerClass,response);
+ return response;
+}
+export const checkDeniedCreation=(rpc,rows,item,caller,receipts)=>checkDeniedOperation(rpc,rows,'create_catalog_calculator_with_audit',item,caller,receipts);
 
 export function selectQualificationToken(tokens,ownerToken){assert(tokens.length<=1);const token=tokens.length?tokens[0]:ownerToken;assert(token===null||(typeof token==='string'&&token.length>0),'Explicit caller token missing');return token;}
+
+export function assertCallerRefusal(operation,callerClass,response){
+ const expected=refusalProfile(operation,callerClass);
+ assert(expected.statuses.includes(response.status),callerClass+': wrong refusal status; HTTP '+response.status);
+ assert(expected.codes.includes(response.body?.code),callerClass+': wrong refusal category');
+ if(expected.message)assert(response.body?.message===expected.message,callerClass+': wrong refusal reason');
+ if(expected.notMessage)assert(typeof response.body?.message==='string'&&response.body.message.length>0&&response.body.message!==expected.notMessage,callerClass+': wrong refusal reason');
+}
