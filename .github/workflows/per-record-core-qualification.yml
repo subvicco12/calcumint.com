@@ -1,0 +1,114 @@
+name: Bounded per-record publication core qualification
+on:
+  workflow_dispatch:
+    inputs:
+      authorized_execution_sha:
+        description: Exact owner-authorized execution commit
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: per-record-core-qualification-20261203
+  cancel-in-progress: false
+jobs:
+  per-record-core:
+    if: >-
+      github.repository == 'subvicco12/calcumint.com' &&
+      github.ref == 'refs/heads/engineering/per-record-refusal-invariance-execution-20261204' &&
+      github.actor == 'subvicco12' && github.run_attempt == 1 &&
+      github.sha == inputs.authorized_execution_sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      AUTHORIZED_EXECUTION_SHA: ${{ inputs.authorized_execution_sha }}
+    services:
+      postgres:
+        image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:55432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+      gotrue:
+        image: supabase/gotrue:v2.197.0@sha256:1736a63078f5922b198c4cbe50f80ab9a2d3b54fe8b7b6cfb2e9dc5dbbc12c6b
+        env:
+          GOTRUE_API_HOST: 0.0.0.0
+          GOTRUE_API_PORT: '9999'
+          API_EXTERNAL_URL: http://127.0.0.1:9999
+          GOTRUE_SITE_URL: http://localhost:3000
+          GOTRUE_DB_DRIVER: postgres
+          GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin@postgres:5432/postgres?sslmode=disable
+          GOTRUE_JWT_SECRET: calcumint-disposable-only-not-production-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          GOTRUE_JWT_AUD: authenticated
+          GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+          GOTRUE_JWT_ADMIN_ROLES: service_role
+          GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+          GOTRUE_MAILER_AUTOCONFIRM: 'true'
+          GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'true'
+          GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: '0'
+        ports: ['127.0.0.1:9999:9999']
+        options: --restart=on-failure:10
+      postgrest:
+        image: postgrest/postgrest:v12.2.3@sha256:729bf65c733b73f5b52777f0e4b853f22ed73aa67a22d38269d289779b0a8401
+        env:
+          PGRST_DB_URI: postgres://postgres@postgres:5432/postgres
+          PGRST_DB_SCHEMAS: public
+          PGRST_DB_ANON_ROLE: anon
+          PGRST_JWT_SECRET: calcumint-disposable-only-not-production-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        ports: ['127.0.0.1:13000:3000']
+        options: --restart=on-failure:10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          ref: 76ff6ba429d29535e82f33f61cfec1230713017c
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.4'
+      - name: Verify exact source, tools and attempt before disposable initialization
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$AUTHORIZED_EXECUTION_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_SHA" == "$AUTHORIZED_EXECUTION_SHA" && "$GITHUB_WORKFLOW_SHA" == "$AUTHORIZED_EXECUTION_SHA" ]]
+          [[ "$(git rev-parse HEAD)" == 76ff6ba429d29535e82f33f61cfec1230713017c ]]
+          [[ "$(git rev-parse HEAD^{tree})" == 1640870964ee2b2c5626ecdcf0ce1b1ea39ac7c8 ]]
+          [[ -z "$(git status --porcelain --untracked-files=no)" ]]
+          command -v python3
+          command -v psql
+          command -v timeout
+          printf '%s  %s\n' 94efd062ed066c1a0b332e18249859c905e920eeada5df55d24c99b919629a90 "$(command -v node)" | sha256sum -c -
+          printf '%s  %s\n' 8a2807e1fb75a7072c3b239ba808414676a35863215bf303faaa8ef5a465da86 docs/per-record-core-20261203/held-apply.sql a270c552412b1229a095212b95ee6da75c6c85fb6e39efb072c84123f7b2fd74 docs/per-record-core-20261203/held-reverse.sql | sha256sum -c -
+      - name: Bind existing disposable services to this run
+        env:
+          POSTGRES_SERVICE_ID: ${{ job.services.postgres.id }}
+          GOTRUE_SERVICE_ID: ${{ job.services.gotrue.id }}
+          POSTGREST_SERVICE_ID: ${{ job.services.postgrest.id }}
+          POSTGRES_PORT: '55432'
+          GOTRUE_PORT: '9999'
+          POSTGREST_PORT: '13000'
+          DISPOSABLE_JWT_SECRET: calcumint-disposable-only-not-production-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -X -h 127.0.0.1 -p 55432 -U postgres -d postgres -v ON_ERROR_STOP=1 -v run_id="$GITHUB_RUN_ID" -v workflow_sha="$GITHUB_WORKFLOW_SHA" -v service_id="$POSTGRES_SERVICE_ID" -f tests/gotrue-services/bootstrap.sql
+          python3 tests/gotrue-services/write-config.py "$RUNNER_TEMP/per-record-services.json"
+      - name: Execute only bounded disposable qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" GITHUB_ACTIONS=true GITHUB_RUN_ATTEMPT=1 GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_WORKFLOW_SHA="$GITHUB_WORKFLOW_SHA" CALCUMINT_REQUIRE_SOCKET_FREE=true CALCUMINT_SUBSET_EXPECTED_SOURCE=76ff6ba429d29535e82f33f61cfec1230713017c CALCUMINT_SERVICE_CONFIG="$RUNNER_TEMP/per-record-services.json" timeout --signal=TERM --kill-after=15s 600s node tests/product-release-core-20261203/subset.postgres.mjs "$RUNNER_TEMP/per-record-receipt.json"
+      - name: Remove private synthetic config
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/per-record-services.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: per-record-core-qualification
+          path: |
+            ${{ runner.temp }}/per-record-receipt.json
+            ${{ runner.temp }}/per-record-receipt.json.access-control.json
+          if-no-files-found: error
+          retention-days: 14
