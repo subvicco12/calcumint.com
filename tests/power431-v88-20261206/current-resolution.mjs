@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,lstatSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {immutableTreeQueryReader} from '../milestone100-20261114/source-immutable-queries.mjs';
 import {verifyExactStage} from '../calculator-factory-source-20261112/exact-stage.mjs';
 import {policy,capturePath,integrationPaths,preparationRef,reviewedCorrectionRef} from './policy.mjs';
 const contexts=new WeakMap(),proved=new WeakSet(),split=b=>b.toString().split('\0').filter(Boolean);
@@ -11,7 +12,9 @@ function assertIntegration(context){
  const {actual,nativeHead}=context;
  assert.equal(actual.git(['rev-parse','--verify','HEAD^{commit}']).toString().trim(),nativeHead,'Native HEAD moved during Power431 proof');
  const header=actual.git(['cat-file','commit',nativeHead]).toString().split('\n\n')[0];
- assert.deepEqual(header.split('\n').filter(s=>s.startsWith('parent ')),['parent '+reviewedCorrectionRef],'Power431 physical-order correction sole parent differs');
+ assert.deepEqual(header.split('\n').filter(s=>s.startsWith('parent ')),['parent cfefc80b2376a63512fc08b7e8f222333c56e245'],'Power431 re-entry correction sole parent differs');
+ const physical=actual.git(['cat-file','commit','cfefc80b2376a63512fc08b7e8f222333c56e245']).toString().split('\n\n')[0];
+ assert.deepEqual(physical.split('\n').filter(s=>s.startsWith('parent ')),['parent '+reviewedCorrectionRef],'Power431 physical-order correction sole parent differs');
  const correction=actual.git(['cat-file','commit',reviewedCorrectionRef]).toString().split('\n\n')[0];
  assert.deepEqual(correction.split('\n').filter(s=>s.startsWith('parent ')),['parent '+preparationRef],'Power431 reviewed correction sole parent differs');
  const preparation=actual.git(['cat-file','commit',preparationRef]).toString().split('\n\n')[0];
@@ -46,7 +49,7 @@ export function power431Input(input){
   return actual.git(args.map(a=>a==='HEAD'||/^HEAD[:^~]/.test(a)?policy.predecessorRef+a.slice(4):a),options);
  };
  for(const name of ['preloadCommits','preloadBlobs','preloadPaths'])if(typeof actual.git[name]==='function')git[name]=values=>actual.git[name](values);
- context.live=live;context.historicalInput=Object.freeze({read,git,root:actual.root});Object.freeze(context);proved.add(context);contexts.set(git,context);return context;
+ context.live=live;context.historicalInput=Object.freeze({read,git,root:actual.root});Object.freeze(context);proved.add(context);contexts.set(git,context);contexts.set(immutableTreeQueryReader(git),context);return context;
 }
 
 /** Refusal-only exact-byte precheck. It runs before any historical projection. */
