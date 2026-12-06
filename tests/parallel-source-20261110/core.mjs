@@ -1,4 +1,4 @@
-import {power431Input,assertPower431Stable} from '../power431-v88-20261206/current-resolution.mjs';
+import {power431Input,assertPower431Stable,assertPower431CurrentArgument} from '../power431-v88-20261206/current-resolution.mjs';
 import {sourceStage9Policy,sourceStage9CapturePath} from '../four-worker-integration-20261115/source-stage9-policy.mjs';
 import {rejectChangedSourceArgument} from '../construction-ci-recovery-20261116/negative-source-arguments.mjs';
 import {restoreWorkflowGraphVerifier} from '../construction-ci-recovery-20261116/workflow-scheduling.mjs';
@@ -347,7 +347,8 @@ function powerV88_preloadRetainedImmutableObjects(read,git){verifyParallelAuthor
 /** Availability only: immutable object transport setup never attests current source. */
 function powerV88_primeRetainedImmutableObjects(read,git){primeRetainedImmutableAvailability(read,git);}
 
-function currentStage8Input(read,git){
+function currentStage8Input(read,git,namedArgument){
+ if(namedArgument)assertPower431CurrentArgument(namedArgument.file,namedArgument.currentBytes,git);
  const view=provePinnedSourceStage8({read,git,root});
  // Availability only, after fresh live verification. Supplied/opaque readers
  // retain their original path; every positive proof and final fence still runs.
@@ -410,11 +411,8 @@ function power431Scope(read,git){
 function runPower431(scope,run){const result=run();if(scope)assertPower431Stable(scope);return result;}
 export function verifyParallelSource(read=readFileSync,git=sourceGit,suppliedRows){const s=power431Scope(read,git),p=s?.historicalInput??{read,git};return runPower431(s,()=>powerV88_verifyParallelSource(p.read,p.git,suppliedRows));}
 export function proveNamedCurrentContext(read=readFileSync,git=sourceGit){const s=power431Scope(read,git),p=s?.historicalInput??{read,git};return runPower431(s,()=>{const rows=powerV88_proveNamedCurrentContext(p.read,p.git);if(s)for(const [file,row]of s.live){const original=rows.get(file);rows.set(file,{current:row.current,recordedSHA256:original?.recordedSHA256??row.predecessor.sha256});}return rows;});}
-export function assertNamedApplicationSuccessor(file,claim,currentBytes,read=readFileSync,git=sourceGit){
- if(read===readFileSync&&git===sourceGit){rejectWrongWorkflowClaim(file,claim,read);rejectChangedSourceArgument(file,currentBytes,read,'Current named application successor differs');}
- const s=power431Scope(read,git),p=s?.historicalInput??{read,git},row=s?.live.get(file);
- return runPower431(s,()=>{const result=powerV88_assertNamedApplicationSuccessor(file,claim,row?p.read(file):currentBytes,p.read,p.git);return row?{...result,currentApplicationGit:row.current.ref,historicalEvidenceOnly:true}:result;});
-}
+export function assertNamedApplicationSuccessor(file,recordedSHA256,currentBytes,read=readFileSync,git=sourceGit){if(read===readFileSync&&git===sourceGit){rejectWrongWorkflowClaim(file,recordedSHA256,read);rejectChangedSourceArgument(file,currentBytes,read,'Current named application successor differs');}const p=currentStage8Input(read,git,{file,currentBytes});return completeStage8(p,()=>{const s=power431Scope(read,git),prior=s?.historicalInput??{read,git},row=s?.live.get(file);const result=powerV88_assertNamedApplicationSuccessor(file,recordedSHA256,row?prior.read(file):currentBytes,prior.read,prior.git);return row?{...result,currentApplicationGit:row.current.ref,historicalEvidenceOnly:true}:result;});}
+
 export function assertSevenTestSuccessor(file,claim,currentBytes,read=readFileSync,git=sourceGit){const s=power431Scope(read,git),p=s?.historicalInput??{read,git},row=s?.live.get(file);if(row)assert(currentBytes.equals(s.actual.read(file)),'Current test successor differs');return runPower431(s,()=>powerV88_assertSevenTestSuccessor(file,claim,row?p.read(file):currentBytes,p.read,p.git));}
 export function assertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,git=sourceGit){const s=power431Scope(readFileSync,git),p=s?.historicalInput??{read:readFileSync,git};return runPower431(s,()=>{const view=currentStage8Input(p.read,p.git);return completeStage8(view,()=>retainedAssertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,view.historicalInput.git,view.historicalInput.read));});}
 

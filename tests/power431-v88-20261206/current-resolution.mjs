@@ -4,14 +4,16 @@ import {readFileSync,lstatSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {verifyExactStage} from '../calculator-factory-source-20261112/exact-stage.mjs';
-import {policy,capturePath,integrationPaths} from './policy.mjs';
+import {policy,capturePath,integrationPaths,preparationRef} from './policy.mjs';
 const contexts=new WeakMap(),proved=new WeakSet(),split=b=>b.toString().split('\0').filter(Boolean);
 const governanceViews=new Set(['tests/four-worker-integration-20261115/source-stage9.mjs','tests/parallel-source-20261110/core.mjs']);
 function assertIntegration(context){
  const {actual,nativeHead}=context;
  assert.equal(actual.git(['rev-parse','--verify','HEAD^{commit}']).toString().trim(),nativeHead,'Native HEAD moved during Power431 proof');
  const header=actual.git(['cat-file','commit',nativeHead]).toString().split('\n\n')[0];
- assert.deepEqual(header.split('\n').filter(s=>s.startsWith('parent ')),['parent '+policy.codeRef],'Power431 integration sole parent differs');
+ assert.deepEqual(header.split('\n').filter(s=>s.startsWith('parent ')),['parent '+preparationRef],'Power431 correction sole parent differs');
+ const preparation=actual.git(['cat-file','commit',preparationRef]).toString().split('\n\n')[0];
+ assert.deepEqual(preparation.split('\n').filter(s=>s.startsWith('parent ')),['parent '+policy.codeRef],'Power431 preparation sole parent differs');
  assert.deepEqual(split(actual.git(['diff','--name-only','-z',policy.codeRef,nativeHead])),integrationPaths,'Power431 integration scope differs');
  for(const path of integrationPaths){const target=resolve(actual.root,path),stat=lstatSync(target);assert(stat.isFile()&&!stat.isSymbolicLink(),'Regular integration source required');assert.equal(realpathSync(target),target,'Redirected integration source');assert(readFileSync(target).equals(actual.git(['show',nativeHead+':'+path])),'Committed integration bytes differ: '+path);}
  const bytes=actual.read(capturePath);assert.equal(createHash('sha256').update(bytes).digest('hex'),policy.captureSHA256,'Independent Power431 capture digest differs');
@@ -43,4 +45,19 @@ export function power431Input(input){
  };
  for(const name of ['preloadCommits','preloadBlobs','preloadPaths'])if(typeof actual.git[name]==='function')git[name]=values=>actual.git[name](values);
  context.live=live;context.historicalInput=Object.freeze({read,git,root:actual.root});Object.freeze(context);proved.add(context);contexts.set(git,context);return context;
+}
+
+/** Refusal-only exact-byte precheck. It runs before any historical projection. */
+export function assertPower431CurrentArgument(file,currentBytes,git){
+ if(!policy.paths.includes(file))return;
+ const bytes=readFileSync(new URL('../../'+capturePath,import.meta.url));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),policy.captureSHA256,'Independent Power431 capture digest differs');
+ const capture=JSON.parse(bytes);assert.equal(capture.codeRef,policy.codeRef);assert.equal(capture.predecessorRef,policy.predecessorRef);
+ const rows=capture.rows.filter(row=>row.path===file);assert.equal(rows.length,1,'Exact Power431 argument scope required');const row=rows[0].current;
+ assert.equal(row.path,file);assert.equal(row.ref,policy.codeRef);assert.match(row.blob,/^[a-f0-9]{40}$/);
+ const approved=git(['cat-file','blob',row.blob]);assert(Buffer.isBuffer(approved),'Native Power431 blob bytes required');
+ assert.equal(approved.length,row.bytes,'Native Power431 blob size differs');
+ assert.equal(createHash('sha1').update(Buffer.from('blob '+approved.length+'\0')).update(approved).digest('hex'),row.blob,'Native Power431 blob content address differs');
+ assert.equal(createHash('sha256').update(approved).digest('hex'),row.sha256,'Native Power431 blob digest differs');
+ assert(Buffer.isBuffer(currentBytes)&&Buffer.prototype.equals.call(currentBytes,approved),'Current named application successor differs: '+file);
 }
