@@ -1,5 +1,6 @@
 import {power431Input,assertPower431Stable} from '../power431-v88-20261206/current-resolution.mjs';
 import {resolve} from 'node:path';
+import {lstatSync,realpathSync} from 'node:fs';
 import {sourceStage8Policy,sourceStage8CapturePath} from '../milestone100-20261114/source-stage8-policy-v3.mjs';
 /** Incremental proof. No historical capability escapes before exact live verification. */
 import assert from 'node:assert/strict';
@@ -50,8 +51,14 @@ function assertV88SourceStage9Stable(view){
 
 // Additive current resolution; original V88 stage body and historical capability remain intact.
 const power431Views=new WeakMap();
+// Same fixed retained paths and physical assertions as verifyExactStage, before bridge root validation.
+function assertRetainedPhysicalPaths(root){
+ for(const p of policy.paths){const target=resolve(root,p),stat=lstatSync(target);assert(stat.isFile()&&!stat.isSymbolicLink());assert.equal(realpathSync(target),target,'Redirected current source');}
+}
 export function proveSourceStage9(input){
- const prior=historical.get(input.git),resolution=prior?power431Views.get(prior):power431Input(input);
+ const prior=historical.get(input.git);
+ if(!prior)assertRetainedPhysicalPaths(input.root);
+ const resolution=prior?power431Views.get(prior):power431Input(input);
  if(resolution)assertPower431Stable(resolution);
  const view=proveV88SourceStage9(prior?input:resolution.historicalInput);
  if(resolution)power431Views.set(view,resolution);

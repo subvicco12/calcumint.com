@@ -4,14 +4,16 @@ import {readFileSync,lstatSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {verifyExactStage} from '../calculator-factory-source-20261112/exact-stage.mjs';
-import {policy,capturePath,integrationPaths,preparationRef} from './policy.mjs';
+import {policy,capturePath,integrationPaths,preparationRef,reviewedCorrectionRef} from './policy.mjs';
 const contexts=new WeakMap(),proved=new WeakSet(),split=b=>b.toString().split('\0').filter(Boolean);
 const governanceViews=new Set(['tests/four-worker-integration-20261115/source-stage9.mjs','tests/parallel-source-20261110/core.mjs']);
 function assertIntegration(context){
  const {actual,nativeHead}=context;
  assert.equal(actual.git(['rev-parse','--verify','HEAD^{commit}']).toString().trim(),nativeHead,'Native HEAD moved during Power431 proof');
  const header=actual.git(['cat-file','commit',nativeHead]).toString().split('\n\n')[0];
- assert.deepEqual(header.split('\n').filter(s=>s.startsWith('parent ')),['parent '+preparationRef],'Power431 correction sole parent differs');
+ assert.deepEqual(header.split('\n').filter(s=>s.startsWith('parent ')),['parent '+reviewedCorrectionRef],'Power431 physical-order correction sole parent differs');
+ const correction=actual.git(['cat-file','commit',reviewedCorrectionRef]).toString().split('\n\n')[0];
+ assert.deepEqual(correction.split('\n').filter(s=>s.startsWith('parent ')),['parent '+preparationRef],'Power431 reviewed correction sole parent differs');
  const preparation=actual.git(['cat-file','commit',preparationRef]).toString().split('\n\n')[0];
  assert.deepEqual(preparation.split('\n').filter(s=>s.startsWith('parent ')),['parent '+policy.codeRef],'Power431 preparation sole parent differs');
  assert.deepEqual(split(actual.git(['diff','--name-only','-z',policy.codeRef,nativeHead])),integrationPaths,'Power431 integration scope differs');
