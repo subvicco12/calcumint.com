@@ -1,3 +1,4 @@
+import {power431Input,assertPower431Stable} from '../power431-v88-20261206/current-resolution.mjs';
 import {sourceStage9Policy,sourceStage9CapturePath} from '../four-worker-integration-20261115/source-stage9-policy.mjs';
 import {rejectChangedSourceArgument} from '../construction-ci-recovery-20261116/negative-source-arguments.mjs';
 import {restoreWorkflowGraphVerifier} from '../construction-ci-recovery-20261116/workflow-scheduling.mjs';
@@ -342,9 +343,9 @@ function primeRetainedImmutableAvailability(read,git){
  for(const record of accepted){assert.match(record.blob,/^[a-f0-9]{40}$/);ids.add(record.blob);}
  git.preloadBlobs([...ids]);
 }
-export function preloadRetainedImmutableObjects(read,git){verifyParallelAuthority(read,git);primeRetainedImmutableAvailability(read,git);}
+function powerV88_preloadRetainedImmutableObjects(read,git){verifyParallelAuthority(read,git);primeRetainedImmutableAvailability(read,git);}
 /** Availability only: immutable object transport setup never attests current source. */
-export function primeRetainedImmutableObjects(read,git){primeRetainedImmutableAvailability(read,git);}
+function powerV88_primeRetainedImmutableObjects(read,git){primeRetainedImmutableAvailability(read,git);}
 
 function currentStage8Input(read,git){
  const view=provePinnedSourceStage8({read,git,root});
@@ -385,11 +386,11 @@ function rejectChangedCurrentAuthorityBytes(read,git){
  if(!view)rejectChangedAuthority();
  rejectChangedUnchangedFactoryBytes(currentRead);
 }
-export function verifyParallelSource(read=readFileSync,git=sourceGit,suppliedRows){rejectChangedCurrentAuthorityBytes(read,git);const p=currentStage8Input(read,git);return completeStage8(p,()=>retainedVerifyParallelSource(p.historicalInput.read,p.historicalInput.git,suppliedRows));}
-export function proveNamedCurrentContext(read=readFileSync,git=sourceGit){const p=currentStage8Input(read,git);return completeStage8(p,()=>{const rows=retainedProveNamedCurrentContext(p.historicalInput.read,p.historicalInput.git);for(const [path,row]of [...p.live,...p.stage9Live]){const prior=rows.get(path);rows.set(path,{current:row.current,recordedSHA256:prior?.recordedSHA256??row.predecessor?.sha256});}return rows;});}
-export function assertNamedApplicationSuccessor(file,recordedSHA256,currentBytes,read=readFileSync,git=sourceGit){if(read===readFileSync&&git===sourceGit){rejectWrongWorkflowClaim(file,recordedSHA256,read);rejectChangedSourceArgument(file,currentBytes,read,'Current named application successor differs');}const p=currentStage8Input(read,git);return completeStage8(p,()=>{const row=p.stage9Live.get(file)??p.live.get(file);if(!row)return retainedAssertNamedApplicationSuccessor(file,recordedSHA256,currentBytes,p.historicalInput.read,p.historicalInput.git);const prior=retainedProveNamedCurrentContext(p.historicalInput.read,p.historicalInput.git).get(file);if(prior)assert.equal(recordedSHA256,prior.recordedSHA256);else if(file===apiRuntimeAnchor.fixed.path)assertApiRuntimeHistoricalObjectJoin({file,recordedSHA256,row,currentBytes,git});else proveSavedActionsClaim({file,recordedSHA256,row,currentBytes,git});assert(currentBytes.equals(git(['cat-file','blob',row.current.blob])),'Current named application successor differs');return {file,recordedApplicationGit:appRef,currentApplicationGit:row.current.ref,historicalEvidenceOnly:true};});}
-export function assertSevenTestSuccessor(file,claim,currentBytes,read=readFileSync,git=sourceGit){const p=currentStage8Input(read,git);return completeStage8(p,()=>retainedAssertSevenTestSuccessor(file,claim,currentBytes,p.historicalInput.read,p.historicalInput.git));}
-export function assertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,git=sourceGit){const p=currentStage8Input(readFileSync,git);return completeStage8(p,()=>retainedAssertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,p.historicalInput.git,p.historicalInput.read));}
+function powerV88_verifyParallelSource(read=readFileSync,git=sourceGit,suppliedRows){rejectChangedCurrentAuthorityBytes(read,git);const p=currentStage8Input(read,git);return completeStage8(p,()=>retainedVerifyParallelSource(p.historicalInput.read,p.historicalInput.git,suppliedRows));}
+function powerV88_proveNamedCurrentContext(read=readFileSync,git=sourceGit){const p=currentStage8Input(read,git);return completeStage8(p,()=>{const rows=retainedProveNamedCurrentContext(p.historicalInput.read,p.historicalInput.git);for(const [path,row]of [...p.live,...p.stage9Live]){const prior=rows.get(path);rows.set(path,{current:row.current,recordedSHA256:prior?.recordedSHA256??row.predecessor?.sha256});}return rows;});}
+function powerV88_assertNamedApplicationSuccessor(file,recordedSHA256,currentBytes,read=readFileSync,git=sourceGit){if(read===readFileSync&&git===sourceGit){rejectWrongWorkflowClaim(file,recordedSHA256,read);rejectChangedSourceArgument(file,currentBytes,read,'Current named application successor differs');}const p=currentStage8Input(read,git);return completeStage8(p,()=>{const row=p.stage9Live.get(file)??p.live.get(file);if(!row)return retainedAssertNamedApplicationSuccessor(file,recordedSHA256,currentBytes,p.historicalInput.read,p.historicalInput.git);const prior=retainedProveNamedCurrentContext(p.historicalInput.read,p.historicalInput.git).get(file);if(prior)assert.equal(recordedSHA256,prior.recordedSHA256);else if(file===apiRuntimeAnchor.fixed.path)assertApiRuntimeHistoricalObjectJoin({file,recordedSHA256,row,currentBytes,git});else proveSavedActionsClaim({file,recordedSHA256,row,currentBytes,git});assert(currentBytes.equals(git(['cat-file','blob',row.current.blob])),'Current named application successor differs');return {file,recordedApplicationGit:appRef,currentApplicationGit:row.current.ref,historicalEvidenceOnly:true};});}
+function powerV88_assertSevenTestSuccessor(file,claim,currentBytes,read=readFileSync,git=sourceGit){const p=currentStage8Input(read,git);return completeStage8(p,()=>retainedAssertSevenTestSuccessor(file,claim,currentBytes,p.historicalInput.read,p.historicalInput.git));}
+function powerV88_assertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,git=sourceGit){const p=currentStage8Input(readFileSync,git);return completeStage8(p,()=>retainedAssertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,p.historicalInput.git,p.historicalInput.read));}
 
 /** Exact synchronous retained-composition source claim scope; no custom transports. */
 export function withCompositionSourceEvidenceBatch(run){return runCompositionSourceEvidenceBatch({prove:()=>proveNamedCurrentContext(),git:sourceGit,read:readFileSync},run,arguments.length);}
@@ -400,3 +401,22 @@ export function withWorkflowSourceEvidenceBatch(run){
  try{return runCompositionSourceEvidenceBatch({claims:workflowSourceEvidenceClaims,prove:()=>{context=proveNamedCurrentContext();return context;},git:sourceGit,read:readFileSync},verify=>run(function(file,claim,bytes){verify(...arguments);return{file,currentApplicationGit:context.get(file).current.ref,recordedApplicationGit:appRef,historicalEvidenceOnly:true};}),arguments.length);}
  finally{context=null;}
 }
+
+/** Two-path current view, then original V88 authority. No historical hash replacement. */
+function power431Scope(read,git){
+ if(sourceStage8HistoricalView(git))return null;
+ return power431Input({read,git,root});
+}
+function runPower431(scope,run){const result=run();if(scope)assertPower431Stable(scope);return result;}
+export function verifyParallelSource(read=readFileSync,git=sourceGit,suppliedRows){const s=power431Scope(read,git),p=s?.historicalInput??{read,git};return runPower431(s,()=>powerV88_verifyParallelSource(p.read,p.git,suppliedRows));}
+export function proveNamedCurrentContext(read=readFileSync,git=sourceGit){const s=power431Scope(read,git),p=s?.historicalInput??{read,git};return runPower431(s,()=>{const rows=powerV88_proveNamedCurrentContext(p.read,p.git);if(s)for(const [file,row]of s.live){const original=rows.get(file);rows.set(file,{current:row.current,recordedSHA256:original?.recordedSHA256??row.predecessor.sha256});}return rows;});}
+export function assertNamedApplicationSuccessor(file,claim,currentBytes,read=readFileSync,git=sourceGit){
+ if(read===readFileSync&&git===sourceGit){rejectWrongWorkflowClaim(file,claim,read);rejectChangedSourceArgument(file,currentBytes,read,'Current named application successor differs');}
+ const s=power431Scope(read,git),p=s?.historicalInput??{read,git},row=s?.live.get(file);
+ return runPower431(s,()=>{const result=powerV88_assertNamedApplicationSuccessor(file,claim,row?p.read(file):currentBytes,p.read,p.git);return row?{...result,currentApplicationGit:row.current.ref,historicalEvidenceOnly:true}:result;});
+}
+export function assertSevenTestSuccessor(file,claim,currentBytes,read=readFileSync,git=sourceGit){const s=power431Scope(read,git),p=s?.historicalInput??{read,git},row=s?.live.get(file);if(row)assert(currentBytes.equals(s.actual.read(file)),'Current test successor differs');return runPower431(s,()=>powerV88_assertSevenTestSuccessor(file,claim,row?p.read(file):currentBytes,p.read,p.git));}
+export function assertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,git=sourceGit){const s=power431Scope(readFileSync,git),p=s?.historicalInput??{read:readFileSync,git};return runPower431(s,()=>{const view=currentStage8Input(p.read,p.git);return completeStage8(view,()=>retainedAssertFinalTwoScopeTestSuccessor(file,intermediateBytes,currentBytes,view.historicalInput.git,view.historicalInput.read));});}
+
+export function preloadRetainedImmutableObjects(read,git){const s=power431Scope(read,git),p=s?.historicalInput??{read,git};return runPower431(s,()=>powerV88_preloadRetainedImmutableObjects(p.read,p.git));}
+export function primeRetainedImmutableObjects(read,git){const s=power431Scope(read,git),p=s?.historicalInput??{read,git};return runPower431(s,()=>powerV88_primeRetainedImmutableObjects(p.read,p.git));}
