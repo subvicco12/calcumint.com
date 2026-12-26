@@ -5,6 +5,11 @@ import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import {getPlanEntitlements,type CalcuMintPlan} from "@/lib/entitlements";
 import {useCalculatorPlan} from "@/components/use-calculator-plan";
+import {calculatorRegistry} from "@/calculators/registry";
+import {serializeCalculationSnapshotCsv} from "@/lib/calculation-export";
+import {serializeCalculationPdf} from "@/lib/calculation-export-pdf";
+import {createCalculationSnapshot,serializeCalculationJson} from "@/lib/calculation-snapshot";
+import {downloadPdfBytes} from "@/lib/download-pdf";
 
 type Props = {
   calculatorSlug: string;
@@ -23,15 +28,6 @@ function downloadFile(filename: string, content: string, mime: string) {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
-}
-
-function toCsv(input: Record<string, unknown>, output: Record<string, unknown>) {
-  const rows = [
-    ["section", "field", "value"],
-    ...Object.entries(input).map(([key, value]) => ["input", key, String(value)]),
-    ...Object.entries(output).map(([key, value]) => ["output", key, String(value)])
-  ];
-  return rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(",")).join("\n");
 }
 
 export function CalculatorAccountActions({ calculatorSlug, calculatorVersion, input, output }: Props) {
@@ -106,14 +102,35 @@ export function CalculatorAccountActions({ calculatorSlug, calculatorVersion, in
     if(!error)setHistoryCount(v=>v+1);
   }
 
+  function snapshot() {
+    return output ? createCalculationSnapshot({ calculatorSlug, calculatorVersion, input, output }) : null;
+  }
+
   function exportJson() {
     if (!output || !entitlements.exports) return;
-    downloadFile(`${calculatorSlug}.json`, JSON.stringify({ calculatorSlug, calculatorVersion, input, output }, null, 2), "application/json");
+    try {
+      const saved = snapshot()!;
+      downloadFile(`${calculatorSlug}.json`, serializeCalculationJson(saved), "application/json");
+    } catch { setStatus("Could not download calculation. Try again."); }
   }
 
   function exportCsv() {
     if (!output || !entitlements.exports) return;
-    downloadFile(`${calculatorSlug}.csv`, toCsv(input, output), "text/csv;charset=utf-8");
+    try {
+      downloadFile(`${calculatorSlug}.csv`, serializeCalculationSnapshotCsv(snapshot()!), "text/csv;charset=utf-8");
+    } catch { setStatus("Could not download calculation. Try again."); }
+  }
+
+  function exportPdf() {
+    if (!output || !entitlements.exports) return;
+    try {
+      const saved = snapshot()!;
+      const candidate = calculatorRegistry.getBySlug(saved.calculatorSlug);
+      const definition = candidate?.version === saved.calculatorVersion ? candidate : undefined;
+      const bytes = serializeCalculationPdf(saved, definition ? { title: definition.title, sources: definition.sources, formulas: definition.formulas } : {});
+      downloadPdfBytes(`${saved.calculatorSlug}-v${saved.calculatorVersion}.pdf`, bytes);
+      setStatus("PDF download requested. If your browser blocks it, allow downloads and retry.");
+    } catch { setStatus("Could not download calculation. Try again."); }
   }
 
   if (signedIn === false) {
@@ -129,6 +146,7 @@ export function CalculatorAccountActions({ calculatorSlug, calculatorVersion, in
         <>
           <button className="button secondary" type="button" onClick={exportCsv} disabled={!output}>Export CSV</button>
           <button className="button secondary" type="button" onClick={exportJson} disabled={!output}>Export JSON</button>
+          <button className="button secondary" type="button" onClick={exportPdf} disabled={!output}>Export PDF</button>
         </>
       ) : <Link className="text-link" href="/pricing">Upgrade to Pro for exports and unlimited saves</Link>}
       {status && <span className="muted">{status}</span>}
