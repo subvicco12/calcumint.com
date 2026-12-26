@@ -1,3 +1,4 @@
+import { compoundInterestIndependentGoldens } from "./compound-interest-independent-goldens";
 import { z } from "zod";
 import { roundTo } from "../precision";
 import type { CalculatorDefinition } from "../types";
@@ -23,13 +24,15 @@ export const compoundInterestCalculator: CalculatorDefinition<Input, Output> = {
   riskClass: "financial",
   reviewStatus: "certified",
   inputSchema,
-  calculate: ({ principal, annualRatePercent, years, compoundsPerYear }) => {
-    if(!Number.isFinite(principal)||principal<0||!Number.isFinite(annualRatePercent)||!Number.isFinite(years)||years<0||!Number.isInteger(compoundsPerYear)||compoundsPerYear<1)throw new Error("Compound-interest inputs must be finite and within supported ranges");
+  goldenTests: compoundInterestIndependentGoldens,
+  calculate: (input) => {
+    const { principal, annualRatePercent, years, compoundsPerYear } = inputSchema.parse(input);
     const periodicRate=annualRatePercent/100/compoundsPerYear;
     if(periodicRate<=-1)throw new Error("Periodic rate must be greater than -100%");
     const futureValue=finite(principal*Math.pow(1+periodicRate,compoundsPerYear*years),"Future value");
     const roundedFutureValue=roundTo(futureValue,2);
-    return {futureValue:roundedFutureValue,totalInterest:roundTo(roundedFutureValue-principal,2)};
+    const totalInterest=finite(roundedFutureValue-principal,"Total interest");
+    return {futureValue:roundedFutureValue,totalInterest:roundTo(totalInterest,2)};
   },
   formulas:[{id:"compound-interest",expression:"A = P(1 + r/n)^(nt)",description:"Future value with a fixed nominal annual rate compounded n times per year."}],
   sources:[{label:"Investor.gov — Compound Interest Calculator",url:"https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator"}],
